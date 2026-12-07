@@ -1132,21 +1132,22 @@ berarti histogram dianggap seragam.
             """
         )
 
-    st.markdown(
-        r"""
-### Analisis Empiris & Kesimpulan Tesis
+    with st.expander("11. Analisis Empiris & Kesimpulan Tesis", expanded=False):
+        st.markdown(
+            r"""
+Bagian ini merangkum temuan utama dari perbandingan empiris tiga jalur konstruksi S-Box dan evaluasi enkripsi citra AES-128 CBC.
 
-1. **Mengapa Track Non-Aljabar Murni (Track 1 & Track 2) Gagal Mencapai $NL = 112$**
+1. **Mengapa Track Non-Aljabar Murni (Track 1 & Track 2) Gagal Mencapai NL = 112**
    1. **Ruang pencarian $256! \approx 8.58 \times 10^{506}$ yang ekstrem dan kasar:** Fungsi objektif berbasis spektrum Walsh-Hadamard ($NL = 128 - \frac{1}{2}\max|W|$) dan tabel selisih ($DDT$) bersifat sangat tidak mulus (*rugged*) terhadap pertukaran entri permutasi: menukar hanya dua elemen $S(i) \leftrightarrow S(j)$ dapat mengubah seluruh koefisien Walsh di 255 komponen secara global.
    2. **Keterbatasan Pure Metaheuristik (Track 1, `MCGA-SA + UCB1`):** Pencarian lokal berbasis permutasi dan *simulated annealing* cepat konvergen menuju $NL \approx 100$ namun terjebak pada dataran optimum lokal spektral karena tidak adanya operator yang menjaga invarian aljabar.
    3. **Keterbatasan Pure Machine Learning (Track 2, `Gumbel-Sinkhorn + REINFORCE`):** Meskipun jaringan saraf memanfaatkan GPU untuk mengevaluasi spektrum Walsh terdiferensiasi ($W = H(PB)$) dan gradien kebijakan kontinu secara paralel, proyeksi diskret ke permutasi eksak (*Hungarian algorithm*) memperlihatkan kesenjangan diskret-kontinu: kebijakan neural umumnya berhenti pada $NL \approx 94\text{--}100$ tanpa mampu menemukan struktur invers medan hingga secara *zero-shot*.
 
-2. **Mengapa Konstruksi Aljabar $GF(2^8)$ Tetap Menjadi Gold Standard & Keunggulan Track 3 (Hibrid)**
+2. **Mengapa Konstruksi Aljabar GF(2^8) Tetap Menjadi Gold Standard & Keunggulan Track 3 (Hibrid)**
    1. **Jaminan Teoretis Invers $GF(2^8)$:** Pemetaan $y \mapsto y^{-1}$ di $GF(2^8)$ secara matematis menjamin derajat aljabar maksimal ($7$), uniformitas diferensial $\Delta = 4$ ($DAP = 4/256 = 0.015625$), dan nonlinearitas maksimal yang diketahui untuk S-Box bijektif 8-bit ($NL = 112$, $LAP = 0.0625$).
    2. **Sinergi Track 3 (`GF(2^8)` Extended Affine + `CGWO-SA + UCB1`):** Dengan mengecualikan polinomial AES (`0x11B`) dan mengoptimasi matriks biner invertibel $(A, B)$ serta vektor $(c, d)$ pada 29 polinomial *irreducible* lainnya, Track 3 **mempertahankan invarian $NL = 112$, $BIC\text{-}NL = 112$, $LAP = 0.0625$, $DAP = 0.015625$**, sekaligus menemukan S-Box baru non-AES dengan **0 fixed point** dan deviasi **SAC/BIC-SAC** yang lebih dekat ke ideal `0.5000`.
 
 3. **Implikasi Evaluasi Enkripsi Citra AES-128 CBC**
    1. Keempat S-Box menghasilkan metrik citra yang tampak setara pada AES-128 CBC (**Entropi $\approx 7.999$, NPCR $\approx 99.60\%$, UACI $\approx 33.46\%$, Chi-Square $< 293.25$, MSE $= 0$**), karena difusi 10 putaran AES (*MixColumns + ShiftRows*) dan *chaining* CBC menutupi kelemahan komponen tunggal pada level statistik piksel.
    2. **Kesimpulan penting:** Kekuatan kriptografi S-Box terhadap kriptanalisis linear dan diferensial **tidak dapat dinilai dari statistik citra semata**, melainkan wajib diverifikasi melalui metrik aljabar dan spektral (`NL`, `LAP`, `DAP`, `BIC-NL`), yang membuktikan keunggulan tak tergantikan dari pendekatan berbasis aljabar (`Referensi AES` & `Track 3 Hibrid`).
-        """
-    )
+            """
+        )
