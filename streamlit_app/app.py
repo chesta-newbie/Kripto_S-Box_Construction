@@ -29,292 +29,7 @@ UACI_IDEAL, UACI_TOL = 33.46, 0.5
 CHI2_CRIT = 293.25
 EPS = 1e-9
 
-st.set_page_config(page_title="S-box ML + AES Image Encryption", layout="wide")
-
-st.markdown(
-    """
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
-    :root {
-        --primary-color: #38BDF8;
-        --background-color: #0F1115;
-        --secondary-background-color: #161A22;
-        --text-color: #E6EDF3;
-        --border-color: #262C3A;
-        --muted-color: #9BA3B4;
-        --mono-font: 'JetBrains Mono', 'Cascadia Code', monospace;
-        --sans-font: 'IBM Plex Sans', 'Segoe UI', sans-serif;
-    }
-
-    .stApp {
-        color: #E6EDF3;
-        background: #0F1115;
-        font-family: var(--sans-font);
-        font-variant-numeric: tabular-nums;
-    }
-
-    [data-testid="stAppViewContainer"],
-    [data-testid="stHeader"] {
-        background: #0F1115;
-    }
-
-    [data-testid="stHeader"] {
-        background: transparent;
-    }
-
-    .block-container {
-        max-width: 1080px;
-        padding: 2.5rem 2rem 3rem;
-    }
-
-    p, label, li, input, textarea, button, [data-testid="stCaptionContainer"] {
-        font-family: var(--sans-font);
-        line-height: 1.6;
-    }
-
-    h1, h2, h3, h4 {
-        color: #E6EDF3;
-        font-family: var(--sans-font);
-        letter-spacing: -0.02em;
-        line-height: 1.3;
-    }
-
-    h1 { font-size: 2.15rem; }
-    h2 { font-size: 1.55rem; }
-    h3 { font-size: 1.2rem; }
-
-    .app-header {
-        margin: 0 0 1.75rem;
-        padding: 1.6rem 1.8rem;
-        border: 1px solid #262C3A;
-        border-left: 3px solid #38BDF8;
-        border-radius: 12px;
-        background: #161A22;
-    }
-
-    .app-header .eyebrow {
-        margin: 0 0 0.55rem;
-        color: #60A5FA;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-    }
-
-    .app-header h1 {
-        margin: 0;
-        color: #E6EDF3;
-        font-size: clamp(1.65rem, 3vw, 2.1rem);
-        font-weight: 600;
-        letter-spacing: -0.02em;
-        line-height: 1.3;
-    }
-
-    .app-header .description {
-        margin: 0.7rem 0 0;
-        color: #9BA3B4;
-        font-size: 0.96rem;
-        line-height: 1.6;
-    }
-
-    [data-testid="stTabs"] [data-baseweb="tab-list"] {
-        gap: 0.35rem;
-        border-bottom: 1px solid #262C3A;
-    }
-
-    [data-testid="stTabs"] [data-baseweb="tab"] {
-        min-height: 3rem;
-        padding: 0 1rem;
-        color: #9BA3B4;
-        font-family: var(--sans-font);
-        font-weight: 600;
-        transition: color 140ms ease;
-    }
-
-    [data-testid="stTabs"] [data-baseweb="tab"]:hover {
-        color: #E6EDF3;
-    }
-
-    [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
-        color: #38BDF8;
-    }
-
-    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-        background-color: #38BDF8;
-    }
-
-    [data-testid="stMetric"] {
-        height: 100%;
-        padding: 0.9rem 1rem;
-        border: 1px solid #262C3A;
-        border-radius: 10px;
-        background: #161A22;
-        font-variant-numeric: tabular-nums;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #9BA3B4;
-        font-family: var(--sans-font);
-    }
-
-    [data-testid="stMetricValue"],
-    [data-testid="stMetricDelta"] {
-        color: #E6EDF3;
-        font-family: var(--mono-font);
-        font-variant-numeric: tabular-nums;
-    }
-
-    [data-testid="stDataFrame"] {
-        overflow: hidden;
-        border: 1px solid #262C3A;
-        border-radius: 9px;
-        --gdg-font-family: var(--mono-font);
-        --gdg-font-size: 13px;
-        --gdg-bg-cell: #0F1115;
-        --gdg-bg-cell-medium: #161A22;
-        --gdg-bg-header: #1C212B;
-        --gdg-bg-header-has-focus: #1C212B;
-        --gdg-bg-header-hovered: #202633;
-        --gdg-border-color: #262C3A;
-        --gdg-horizontal-border-color: #262C3A;
-        --gdg-text-dark: #E6EDF3;
-        --gdg-text-medium: #9BA3B4;
-        --gdg-accent-color: #38BDF8;
-        --gdg-accent-fg: #0F1115;
-        --gdg-cell-horizontal-padding: 12px;
-        --gdg-cell-vertical-padding: 7px;
-    }
-
-    [data-testid="stDataFrame"] [role="grid"] {
-        font-family: var(--mono-font);
-        font-variant-numeric: tabular-nums;
-    }
-
-    [data-testid="stMarkdownContainer"] table {
-        width: 100%;
-        border: 1px solid #262C3A;
-        border-collapse: separate;
-        border-spacing: 0;
-        border-radius: 9px;
-        overflow: hidden;
-        font-variant-numeric: tabular-nums;
-    }
-
-    [data-testid="stMarkdownContainer"] th,
-    [data-testid="stMarkdownContainer"] td {
-        padding: 0.65rem 0.8rem;
-        border-bottom: 1px solid #262C3A;
-        text-align: left;
-    }
-
-    [data-testid="stMarkdownContainer"] th {
-        background: #1C212B;
-        color: #E6EDF3;
-        font-weight: 600;
-    }
-
-    [data-testid="stMarkdownContainer"] td:not(:first-child) {
-        font-family: var(--mono-font);
-        color: #C8D1DE;
-    }
-
-    [data-testid="stExpander"] {
-        border: 1px solid #262C3A;
-        border-radius: 9px;
-        background: #161A22;
-    }
-
-    [data-testid="stBaseButton-secondary"],
-    [data-testid="stBaseButton-primary"] {
-        min-height: 2.65rem;
-        border-radius: 8px;
-        font-family: var(--sans-font);
-        font-weight: 600;
-        transition: border-color 140ms ease, background 140ms ease;
-    }
-
-    [data-testid="stBaseButton-primary"] {
-        border-color: #38BDF8;
-        background: #38BDF8;
-        color: #0F1115;
-    }
-
-    [data-testid="stBaseButton-primary"]:hover {
-        border-color: #60A5FA;
-        background: #60A5FA;
-        color: #0F1115;
-    }
-
-    [data-testid="stBaseButton-secondary"] {
-        border-color: #262C3A;
-        background: #161A22;
-        color: #E6EDF3;
-    }
-
-    [data-testid="stBaseButton-secondary"]:hover {
-        border-color: #38BDF8;
-        color: #38BDF8;
-    }
-
-    [data-testid="stRadio"] input,
-    [data-testid="stCheckbox"] input {
-        accent-color: #38BDF8;
-    }
-
-    [data-testid="stRadio"] [data-baseweb="radio"] div:first-child {
-        border-color: #566174;
-    }
-
-    [data-testid="stRadio"] [data-baseweb="radio"] input:checked + div {
-        border-color: #38BDF8;
-        background: #38BDF8;
-    }
-
-    [data-testid="stSlider"] [role="slider"] {
-        border-color: #38BDF8;
-        background: #38BDF8;
-        box-shadow: 0 0 0 2px #0F1115;
-    }
-
-    [data-testid="stTextInput"] input,
-    [data-testid="stFileUploader"] section {
-        border-color: #262C3A;
-        border-radius: 8px;
-        background: #161A22;
-        color: #E6EDF3;
-        font-family: var(--mono-font);
-    }
-
-    [data-testid="stFileUploader"] button {
-        border-color: #262C3A;
-        background: #1C212B;
-        color: #E6EDF3;
-    }
-
-    [data-testid="stCaptionContainer"],
-    [data-testid="stMarkdownContainer"] blockquote {
-        color: #9BA3B4;
-    }
-
-    #MainMenu,
-    footer {
-        visibility: hidden;
-    }
-
-    @media (max-width: 700px) {
-        .block-container {
-            padding: 1.25rem 1rem 2.5rem;
-        }
-
-        .app-header {
-            padding: 1.25rem;
-        }
-    }
-</style>
-    """,
-    unsafe_allow_html=True,
-)
+st.set_page_config(page_title="S-box ML + AES Image Encryption", page_icon="🔐", layout="wide")
 
 
 # ----------------------------- data -----------------------------
@@ -327,7 +42,7 @@ def load_everything():
 
 
 def mark(ok: bool) -> str:
-    return "PASS" if ok else "FAIL"
+    return "✅ PASS" if ok else "❌ FAIL"
 
 
 def sbox_rows(sbox, rep):
@@ -395,20 +110,10 @@ def parse_hex(label: str, text: str, n_bytes: int = 16) -> bytes:
 sbox, rep_final, rep_aes = load_everything()
 
 # ----------------------------- UI -----------------------------
-st.markdown(
-    """
-<header class="app-header">
-    <p class="eyebrow">UAS Kriptografi · AES-128 CBC</p>
-    <h1>Konstruksi S-box 8-bit dan Enkripsi Citra</h1>
-    <p class="description">
-        S-box dibangun dengan optimasi hibrida algebra dan evolusi, lalu digunakan pada AES.
-    </p>
-</header>
-    """,
-    unsafe_allow_html=True,
-)
+st.title("🔐 Konstruksi S-box 8-bit dengan Optimasi + Enkripsi Citra AES-128 (CBC)")
+st.caption("UAS Kriptografi · S-box dibangun dengan pendekatan optimasi (hibrid algebra + evolusi), lalu dipakai pada AES.")
 
-tab1, tab2, tab3 = st.tabs(["S-box & Uji Kriteria", "Enkripsi Citra", "Tentang"])
+tab1, tab2, tab3 = st.tabs(["📋 S-box & Uji Kriteria", "🖼️ Enkripsi Citra", "ℹ️ Tentang"])
 
 # ============================ TAB 1 ============================
 with tab1:
@@ -424,7 +129,7 @@ with tab1:
         df_grid.index = [16 * r for r in range(16)]
         df_grid.columns = list(range(16))
     st.dataframe(df_grid, width="stretch", height=600)
-    st.download_button("Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
+    st.download_button("⬇️ Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
                        file_name="sbox_final_16x16.csv", mime="text/csv")
 
     st.subheader("Hasil uji kriteria")
@@ -470,7 +175,7 @@ with tab2:
         iv_hex = st.text_input("IV CBC (32 hex)", "000102030405060708090a0b0c0d0e0f")
         use_sbox = st.selectbox("S-box yang dipakai", ["S-box Final (hasil konstruksi)", "AES Standar (pembanding)"])
 
-    go = st.button("Enkripsi & Analisis", type="primary")
+    go = st.button("🔒 Enkripsi & Analisis", type="primary")
 
     if go:
         try:
@@ -521,32 +226,342 @@ with tab2:
                    "NPCR/UACI diuji dengan mengubah 1 bit pada piksel pertama (kunci & IV sama).")
 
         d1, d2 = st.columns(2)
-        d1.download_button("Unduh citra terenkripsi (PNG)", png_bytes(cipher_img), "terenkripsi.png", "image/png")
-        d2.download_button("Unduh citra terdekripsi (PNG)", png_bytes(dec_img), "terdekripsi.png", "image/png")
+        d1.download_button("⬇️ Unduh citra terenkripsi (PNG)", png_bytes(cipher_img), "terenkripsi.png", "image/png")
+        d2.download_button("⬇️ Unduh citra terdekripsi (PNG)", png_bytes(dec_img), "terdekripsi.png", "image/png")
 
 # ============================ TAB 3 ============================
 with tab3:
-    st.markdown(
-        """
-**Alur proyek**
-1. S-box 8-bit dikonstruksi dengan algoritma optimasi (representasi permutasi → bijektif & balance terjamin).
-2. S-box diuji: NL, SAC, BIC-NL, BIC-SAC, LAP, DAP, lalu dibandingkan dengan S-box AES asli.
-3. AES-128 diimplementasikan dengan S-box custom (termasuk inverse S-box), mode **CBC** (bukan ECB).
-4. Citra dienkripsi dan dianalisis: entropi, NPCR, UACI, histogram.
-
-**Target**
-| Kriteria | Target |
-|---|---|
-| Balance, Bijektif | Wajib |
-| NL, BIC-NL | 112 |
-| SAC, BIC-SAC | 0,5 |
-| LAP | ideal 0,0625 |
-| DAP | ideal 0,015625 |
-| Entropi | mendekati 8 |
-| NPCR | mendekati 100% (ideal ≈ 99,6%) |
-| UACI | ≈ 33,46% |
-| Histogram | rata/seragam |
-
-Toleransi kelulusan yang dipakai aplikasi: SAC dan BIC-SAC ±0,01 · entropi ≥ 7,99 · NPCR ≥ 99,5% · UACI 33,46 ± 0,5 · chi-square < 293,25 (df=255, α=0,05).
-        """
+    st.header("Penjelasan Metode")
+    st.write(
+        "Halaman ini menjelaskan apa yang dikerjakan proyek ini, algoritma yang dipakai untuk membangun S-box, "
+        "cara S-box diuji, bagaimana S-box dipasang pada AES, dan cara citra terenkripsi dianalisis."
     )
+
+    # ---------------------------------------------------------------- 1
+    with st.expander("1. Gambaran umum proyek", expanded=True):
+        st.markdown(
+            """
+Tujuan proyek: **membangun S-box 8-bit sendiri** dengan algoritma optimasi (bukan memakai tabel bawaan AES),
+memastikan S-box itu kuat, lalu **memakainya pada AES-128** untuk mengenkripsi citra dan menilai hasilnya.
+
+Alur kerjanya ada lima tahap:
+            """
+        )
+        st.code(
+            "1. Konstruksi S-box   : algoritma optimasi menghasilkan tabel 256 angka (permutasi 0-255)\n"
+            "2. Pengujian S-box    : hitung Balance, Bijektif, NL, SAC, BIC-NL, BIC-SAC, LAP, DAP\n"
+            "3. Pemilihan final    : S-box terbaik dipilih dan dibandingkan dengan S-box AES asli\n"
+            "4. AES-128 custom     : S-box (dan inverse-nya) dipasang pada AES, mode CBC\n"
+            "5. Analisis citra     : enkripsi citra, lalu ukur entropi, NPCR, UACI, histogram",
+            language="text",
+        )
+        st.markdown(
+            """
+Ada **dua jalur (track)** konstruksi S-box yang dibandingkan:
+
+| | Track 1 | Track 2 |
+|---|---|---|
+| Nama | Permutasi murni | Hibrid algebra |
+| Ruang pencarian | Semua permutasi 0-255 (256! kemungkinan) | Parameter fungsi invers GF(2⁸) yang di-affine-kan |
+| Algoritma | Simulated Annealing + populasi + UCB1 bandit | Chaotic Grey Wolf Optimizer + Simulated Annealing + UCB1 bandit |
+| Bijektif & balance | Terjamin karena representasi permutasi | Terjamin oleh konstruksi aljabar |
+            """
+        )
+
+    # ---------------------------------------------------------------- 2
+    with st.expander("2. Apa itu S-box dan kenapa penting?"):
+        st.markdown(
+            """
+**S-box (substitution box)** adalah tabel pengganti byte. Di AES, setiap byte data diganti dengan isi tabel
+pada posisi yang ditunjuk oleh nilai byte itu. Contoh: byte `0xAB` dibaca sebagai **baris A, kolom B** pada
+tabel 16×16, dan nilai yang ada di sana menjadi penggantinya.
+
+S-box adalah **satu-satunya komponen non-linear** dalam AES. Komponen lain (ShiftRows, MixColumns,
+AddRoundKey) bersifat linear, sehingga kalau S-box lemah, seluruh cipher ikut lemah terhadap
+**kriptanalisis linear** dan **diferensial**. Karena itu S-box harus:
+
+- tidak mudah didekati dengan fungsi linear (nonlinearity tinggi),
+- mengacak hubungan input-output (avalanche baik),
+- tidak membocorkan pola selisih input-output (DAP kecil).
+
+Aplikasi ini memakai S-box berukuran 8×8: 8 bit masuk (0-255) dan 8 bit keluar (0-255).
+            """
+        )
+
+    # ---------------------------------------------------------------- 3
+    with st.expander("3. Kriteria S-box dan cara mengujinya"):
+        st.markdown("#### Syarat wajib")
+        st.markdown(
+            """
+**Bijektif.** Setiap angka 0-255 muncul tepat satu kali. Cara uji: urutkan seluruh isi S-box, hasilnya harus sama
+dengan barisan 0, 1, 2, ..., 255. Bijektif diperlukan agar S-box punya inverse untuk dekripsi.
+
+**Balance.** Untuk setiap bit output (ada 8), jumlah nilai 1 harus 128 dan jumlah nilai 0 harus 128.
+Cara uji: hitung jumlah bit 1 pada tiap posisi bit di seluruh 256 entri. Catatan: jika S-box adalah permutasi
+lengkap 0-255, balance terpenuhi otomatis, sebab setengah dari angka 0-255 pasti punya bit tertentu bernilai 1.
+Itulah alasan kedua track memakai representasi yang menjamin permutasi.
+            """
+        )
+        st.markdown("#### Target kekuatan")
+        st.markdown(
+            """
+**Nonlinearity (NL), target 112.** Mengukur seberapa jauh S-box dari fungsi linear. Setiap kombinasi bit output
+(ada 255 kombinasi tak-nol) diperlakukan sebagai fungsi Boolean 8 variabel, lalu dihitung
+**transformasi Walsh-Hadamard** (dengan algoritma FWHT cepat). Nilai NL diambil dari kombinasi yang terburuk:
+            """
+        )
+        st.latex(r"NL = 128 - \frac{\max |W|}{2}")
+        st.markdown(
+            """
+Semakin kecil puncak spektrum Walsh, semakin besar NL. Untuk S-box 8-bit yang bijektif, NL terbaik
+yang dikenal adalah **112**, yaitu saat puncaknya 32. AES sendiri berada di nilai ini.
+
+**SAC (Strict Avalanche Criterion), target 0,5.** Jika satu bit input dibalik, setiap bit output harus
+berubah dengan peluang 50%. Cara uji: untuk tiap bit input (8) dan tiap bit output (8), hitung berapa kali
+bit output berubah dari 256 kemungkinan input. Hasilnya matriks 8×8; SAC adalah rata-rata 64 nilainya.
+
+**BIC-NL, target 112.** *Bit Independence Criterion*: bit-bit output harus saling bebas. Uji dengan mengambil
+setiap pasangan bit output (28 pasangan), meng-XOR-kan keduanya menjadi satu fungsi Boolean, lalu menghitung
+NL fungsi itu. BIC-NL adalah nilai terkecil dari semua pasangan.
+
+**BIC-SAC, target 0,5.** Sama seperti di atas, tetapi yang dihitung adalah SAC dari hasil XOR tiap pasangan
+bit output.
+
+**LAP (Linear Approximation Probability), ideal 0,0625.** Peluang terbaik bagi penyerang untuk mendekati
+S-box dengan hubungan linear. Dihitung dari puncak spektrum Walsh:
+            """
+        )
+        st.latex(r"LAP = \frac{\max |W|}{512}")
+        st.markdown("Untuk puncak 32 diperoleh 32/512 = 0,0625. Semakin kecil semakin baik.")
+        st.markdown(
+            """
+**DAP (Differential Approximation Probability), ideal 0,015625.** Peluang terbaik bagi penyerang
+menebak selisih output dari selisih input. Pertama dibuat tabel selisih (*Difference Distribution Table*):
+            """
+        )
+        st.latex(r"DDT(\Delta x, \Delta y) = \#\{x : S(x) \oplus S(x \oplus \Delta x) = \Delta y\}")
+        st.latex(r"DAP = \frac{\max_{\Delta x \neq 0,\, \Delta y} DDT(\Delta x, \Delta y)}{256}")
+        st.markdown("Nilai terbaik untuk S-box 8-bit bijektif adalah entri terbesar 4, sehingga DAP = 4/256 = 0,015625.")
+
+    # ---------------------------------------------------------------- 4
+    with st.expander("4. Track 1: konstruksi dengan permutasi murni"):
+        st.markdown(
+            """
+Pada track ini S-box langsung dicari di ruang semua permutasi 0-255. Bijektif dan balance terjamin karena
+setiap kandidat selalu berupa permutasi: operator perubahan hanya menukar atau membalik posisi, tidak pernah
+mengubah nilainya.
+
+**Langkah algoritma**
+
+1. **Inisialisasi populasi kacau.** Dibuat 8 permutasi awal. Tiap permutasi dihasilkan dari barisan
+   *peta logistik* (r = 3,999) dengan 50 iterasi pemanasan, lalu 256 nilainya diurutkan (`argsort`) sehingga
+   menjadi permutasi 0-255. Benih awal yang berbeda membuat populasi awal beragam.
+2. **Hitung biaya (cost) tiap permutasi.** Semakin kecil semakin baik:
+            """
+        )
+        st.latex(
+            r"cost = \frac{WHS}{5\times10^{6}} + 1{,}25\,\max|W| + 0{,}45\,\max DDT "
+            r"+ 35\,|SAC - 0{,}5| + 10\,SAC_{rms}"
+        )
+        st.markdown(
+            """
+   *WHS* adalah ukuran sebaran spektrum Walsh (jumlah pangkat tiga selisih puncak terhadap nilai acuan).
+   Suku `max|W|` langsung mendorong NL naik, `max DDT` menekan DAP, dan suku SAC menjaga avalanche.
+3. **Ulangi 12.000 langkah:**
+   - **Pilih individu.** Dengan peluang 65% diambil individu terbaik, selebihnya individu acak.
+   - **Pilih operator dengan UCB1.** *Multi-armed bandit* UCB1 memilih satu dari empat operator
+     (tukar 2 posisi, putar 3 posisi, dua tukar sekaligus, atau balik segmen pendek 3-6 elemen). Operator yang
+     sering menurunkan biaya akan lebih sering dipilih, tetapi operator lain tetap dicoba (eksplorasi).
+   - **Buat kandidat** dengan operator itu, lalu hitung biayanya.
+   - **Aturan penerimaan Simulated Annealing.** Kandidat yang lebih baik selalu diterima. Kandidat yang lebih
+     buruk diterima dengan peluang e^(-Δ/T), supaya pencarian bisa keluar dari jebakan optimum lokal.
+   - **Jadwal suhu.** Suhu T turun bertahap dari 0,85 ke 0,002. Setiap sepertiga proses, suhu dinaikkan lagi
+     (reheating) dan anggota populasi terburuk diganti dengan hasil mutasi dari S-box ber-NL terbaik.
+4. **Pilih hasil akhir.** Selama proses disimpan dua calon: S-box dengan biaya terkecil dan S-box dengan NL
+   tertinggi. Yang dipakai adalah calon dengan NL lebih tinggi.
+
+**Hasil dan keterbatasannya.** Track 1 menghasilkan S-box yang valid (bijektif, balance, SAC baik), tetapi NL-nya
+berhenti di sekitar 100, belum mencapai 112. Ruang permutasi sangat besar (256!) dan tidak punya struktur yang
+bisa dimanfaatkan, sehingga mencari S-box ber-NL setinggi AES hanya dengan pencarian acak terarah sangat sulit.
+            """
+        )
+
+    # ---------------------------------------------------------------- 5
+    with st.expander("5. Track 2: konstruksi hibrid algebra (S-box final)"):
+        st.markdown(
+            """
+Track 2 tidak mencari di antara semua permutasi, melainkan di antara **keluarga S-box yang dibangun dari
+fungsi invers pada medan GF(2⁸)**. Keluarga ini dikenal punya nonlinearity dan sifat diferensial yang sangat baik.
+Bentuk S-box-nya:
+            """
+        )
+        st.latex(r"S(x) = A \cdot \mathrm{inv}(B \cdot x \oplus d) \oplus c")
+        st.markdown(
+            """
+Parameter yang dioptimasi:
+
+- **Polinomial irreducible** derajat 8 yang mendefinisikan medan GF(2⁸). Ada 30 polinomial seperti itu;
+  polinomial AES (0x11B) dikecualikan sehingga tersisa 29 pilihan, agar hasilnya tidak sekadar menyalin AES.
+- **Matriks A dan B**, masing-masing matriks biner 8×8 yang dapat dibalik (invertible).
+- **Vektor konstanta c dan d**, masing-masing 8 bit.
+
+`inv(y)` adalah invers perkalian di GF(2⁸) (dihitung sebagai y^254, dan 0 dipetakan ke 0).
+
+**Kenapa pasti bijektif.** Fungsi invers adalah permutasi, matriks A dan B dapat dibalik, dan XOR dengan konstanta
+juga permutasi. Komposisi dari semuanya tetap permutasi, sehingga bijektif dan balance terjamin tanpa perlu dicek
+ulang pada tiap kandidat.
+
+**Fungsi tujuan.** Karena NL, LAP, dan DAP sudah sangat baik dari struktur invers, optimasi difokuskan menyetel
+sifat avalanche dan menghindari titik tetap:
+            """
+        )
+        st.latex(
+            r"cost = 120|SAC-0{,}5| + 25\,SAC_{rms} + 15\,SAC_{max} + 120|BICSAC-0{,}5| "
+            r"+ 25\,BICSAC_{rms} + 10\,BICSAC_{max} + 2\,(FP + OFP)"
+        )
+        st.markdown(
+            """
+*FP* dan *OFP* adalah jumlah *fixed point* (S(x) = x) dan *opposite fixed point* (S(x) = x dengan semua bit dibalik).
+
+**Algoritma pencarian: Chaotic Grey Wolf Optimizer (CGWO) + SA + UCB1**
+
+1. **Inisialisasi 24 "serigala".** Tiap serigala adalah satu set parameter (polinomial, A, B, c, d).
+   Pemilihan polinomial memakai peta kacau *tent map*; matriks A dan B dibuat dari operasi baris elementer acak
+   (tukar baris atau tambah baris ke baris lain), yang menjaga matriks tetap dapat dibalik.
+2. **Tentukan pemimpin.** Tiga serigala berbiaya terkecil menjadi **alpha, beta, delta**.
+3. **Ulangi 220 iterasi:**
+   - Faktor eksplorasi `a` turun dari 2 ke 0 dan dimodulasi tent map. Semakin kecil `a`, semakin halus
+     perubahannya (jumlah operasi baris per langkah turun dari 3 ke 1).
+   - Setiap serigala bergerak mendekati pemimpin (alpha 55%, beta 30%, delta 15%) atau mengubah dirinya sendiri.
+   - **UCB1 memilih satu dari enam operator:** ubah A, ubah B, balik satu bit pada c atau d, acak c atau d
+     disertai ubah A, ganti polinomial, atau ubah A dan B dan c sekaligus.
+   - Kandidat menggantikan serigala itu hanya jika biayanya lebih kecil.
+   - Setiap 10 iterasi, alpha diperhalus dengan **Simulated Annealing** lokal (suhu 0,08 turun ke 0,0005);
+     pada iterasi terakhir diperhalus 500 langkah.
+4. **Hasil akhir** adalah S-box dari parameter alpha terbaik.
+
+**Catatan penting.** S-box ini ekuivalen secara affine dengan fungsi invers yang juga menjadi dasar S-box AES.
+Karena itu NL, LAP, dan DAP-nya setara dengan AES (112, 0,0625, 0,015625), bukan lebih baik. Yang dioptimalkan
+secara aktif adalah SAC, BIC-SAC, dan titik tetap. Pendekatan ini dipilih karena track permutasi murni tidak
+mencapai NL 112.
+            """
+        )
+
+    # ---------------------------------------------------------------- 6
+    with st.expander("6. Cara memilih S-box final"):
+        st.markdown(
+            """
+Setiap S-box diuji dengan delapan kriteria. S-box final dipilih dari hasil konstruksi (bukan AES) dengan urutan
+prioritas berikut:
+
+1. kedua syarat wajib (Balance dan Bijektif) terpenuhi,
+2. jumlah kriteria yang lolos paling banyak,
+3. NL tertinggi, lalu BIC-NL tertinggi,
+4. DAP terkecil,
+5. SAC dan BIC-SAC paling dekat ke 0,5.
+
+Pada eksperimen ini S-box Track 2 terpilih sebagai S-box final.
+            """
+        )
+
+    # ---------------------------------------------------------------- 7
+    with st.expander("7. AES-128 dengan S-box custom"):
+        st.markdown(
+            """
+AES-128 memproses data per blok 16 byte dalam **10 putaran**. S-box custom dipasang di dua tempat:
+
+- **SubBytes** pada enkripsi memakai S-box hasil konstruksi.
+- **Key expansion** (pembentukan kunci tiap putaran) juga memakai S-box yang sama pada langkah SubWord.
+- **InvSubBytes** pada dekripsi memakai **inverse S-box**, yaitu tabel yang memenuhi `inv[S[x]] = x`.
+  Inverse hanya bisa dibuat jika S-box bijektif.
+
+Komponen lain tidak diubah: ShiftRows, MixColumns (perkalian di GF(2⁸) dengan polinomial 0x11B), dan AddRoundKey.
+
+**Validasi implementasi.** Dengan S-box AES asli, implementasi ini menghasilkan ciphertext yang sama dengan
+vektor uji resmi NIST FIPS 197 Appendix B. Itu membuktikan struktur putaran AES-nya benar, sehingga perbedaan hasil
+hanya berasal dari S-box.
+
+**Mode operasi CBC (bukan ECB).** Pada ECB, blok plaintext yang sama menghasilkan ciphertext yang sama, sehingga
+pola gambar tetap terlihat. Pada CBC, setiap blok di-XOR dengan ciphertext blok sebelumnya sebelum dienkripsi:
+            """
+        )
+        st.latex(r"C_i = E_K(P_i \oplus C_{i-1}), \qquad C_0 = IV")
+        st.markdown(
+            """
+Data diberi *padding* PKCS#7 agar panjangnya kelipatan 16 byte. Mode CTR juga tersedia pada implementasi,
+tetapi aplikasi memakai CBC karena uji NPCR/UACI membutuhkan sifat difusi CBC.
+            """
+        )
+
+    # ---------------------------------------------------------------- 8
+    with st.expander("8. Enkripsi citra dan metrik analisisnya"):
+        st.markdown(
+            """
+**Proses enkripsi.** Citra diubah menjadi RGB 8-bit, lalu seluruh pikselnya dibaca sebagai deretan byte dan
+dienkripsi dengan AES-128 CBC. Ciphertext (tanpa blok padding) disusun kembali menjadi citra berukuran sama.
+Dekripsi dilakukan untuk memastikan citra kembali **persis** seperti aslinya.
+
+**Entropi Shannon (target mendekati 8).** Mengukur keacakan sebaran nilai piksel.
+            """
+        )
+        st.latex(r"H = -\sum_{i=0}^{255} p_i \log_2 p_i")
+        st.markdown(
+            """
+Citra yang benar-benar acak 8-bit memiliki entropi 8. Citra asli biasanya jauh di bawahnya (sekitar 7,5 pada citra contoh).
+
+**NPCR dan UACI (uji serangan diferensial).** Satu bit pada piksel pertama citra asli diubah, kedua citra
+dienkripsi dengan kunci dan IV yang sama, lalu dua ciphertext dibandingkan:
+            """
+        )
+        st.latex(r"NPCR = \frac{1}{N}\sum D(i) \times 100\%, \quad D(i) = 1 \text{ jika } C_1(i) \neq C_2(i)")
+        st.latex(r"UACI = \frac{1}{N}\sum \frac{|C_1(i) - C_2(i)|}{255} \times 100\%")
+        st.markdown(
+            """
+- **NPCR** menghitung persentase byte yang berbeda. Untuk cipher acak yang ideal nilainya 255/256 = **99,609%**.
+- **UACI** menghitung rata-rata besar selisih. Untuk cipher acak yang ideal nilainya **33,4635%**.
+
+Pada CBC, perubahan satu bit pada blok pertama merambat ke seluruh blok sesudahnya, sehingga nilai NPCR dan UACI
+dapat mendekati ideal.
+
+**Uji histogram (Chi-square).** Histogram 256 bin dari citra terenkripsi harus rata. Dihitung statistik
+            """
+        )
+        st.latex(r"\chi^2 = \sum_{i=0}^{255} \frac{(O_i - E)^2}{E}, \qquad E = \frac{N}{256}")
+        st.markdown(
+            """
+Dengan derajat bebas 255 dan taraf signifikansi 0,05, batas kritisnya 293,25. Nilai di bawah batas itu
+berarti histogram dianggap seragam.
+
+**Dekripsi lossless.** Selisih kuadrat rata-rata (MSE) antara citra asli dan hasil dekripsi harus tepat 0.
+            """
+        )
+
+    # ---------------------------------------------------------------- 9
+    with st.expander("9. Toleransi kelulusan dan batasan"):
+        st.markdown(
+            """
+**Ambang yang dipakai aplikasi** (soal hanya menyebut "mendekati", jadi toleransi ditetapkan oleh tim):
+
+| Kriteria | Dinyatakan PASS jika |
+|---|---|
+| Balance, Bijektif | terpenuhi penuh |
+| NL, BIC-NL | ≥ 112 |
+| SAC, BIC-SAC | 0,5 ± 0,01 |
+| LAP | ≤ 0,0625 |
+| DAP | ≤ 0,015625 |
+| Entropi | ≥ 7,99 |
+| NPCR | ≥ 99,5% |
+| UACI | 33,46 ± 0,5% |
+| Histogram | chi-square < 293,25 |
+| Dekripsi | MSE = 0 |
+
+**Batasan yang perlu diketahui**
+
+- Track 1 belum mencapai NL 112.
+- S-box Track 2 setara dengan AES pada NL, LAP, dan DAP karena berbasis fungsi invers yang sama.
+- Hasil metrik citra bergantung pada citra yang diuji, sehingga angka akan sedikit berbeda untuk citra lain.
+- Eksperimen memakai `seed = 42` sehingga hasilnya dapat diulang.
+- Ini implementasi akademik untuk pembelajaran. Implementasi berbasis tabel seperti ini belum dirancang tahan
+  terhadap serangan *side-channel* (misalnya timing), jadi tidak untuk dipakai mengamankan data sungguhan.
+            """
+        )
