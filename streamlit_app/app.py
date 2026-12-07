@@ -31,6 +31,277 @@ EPS = 1e-9
 
 st.set_page_config(page_title="S-box ML + AES Image Encryption", page_icon="🔐", layout="wide")
 
+st.markdown(
+    """
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+        --primary-color: #38BDF8;
+        --background-color: #0F1115;
+        --secondary-background-color: #161A22;
+        --text-color: #E6EDF3;
+        --border-color: #262C3A;
+        --muted-color: #9BA3B4;
+        --sans-font: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+        --mono-font: 'JetBrains Mono', 'Cascadia Code', monospace;
+    }
+
+    .stApp {
+        color: #E6EDF3;
+        background: #0F1115;
+        font-family: var(--sans-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stAppViewContainer"] {
+        background: #0F1115;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    .block-container {
+        max-width: 1080px;
+        padding: 2.5rem 2rem 3rem;
+    }
+
+    p, label, li, input, textarea, button, select {
+        font-family: var(--sans-font);
+        line-height: 1.6;
+    }
+
+    p, li, [data-testid="stCaptionContainer"] {
+        color: #9BA3B4;
+        line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+        color: #E6EDF3;
+        font-family: var(--sans-font);
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+    }
+
+    h1 { font-size: 2.1rem; }
+    h2 { font-size: 1.55rem; }
+    h3 { font-size: 1.2rem; }
+
+    [data-testid="stMarkdownContainer"] h3 {
+        margin-top: 1.5rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 1px solid #262C3A;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 0.4rem;
+        border-bottom: 1px solid #262C3A;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"] {
+        min-height: 3rem;
+        padding: 0 1rem;
+        color: #9BA3B4;
+        font-family: var(--sans-font);
+        font-weight: 500;
+        transition: color 140ms ease;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"]:hover {
+        color: #E6EDF3;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
+        color: #38BDF8;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: #38BDF8;
+    }
+
+    [data-testid="stMetric"] {
+        height: 100%;
+        padding: 0.9rem 1rem;
+        border: 1px solid #262C3A;
+        border-radius: 10px;
+        background: #161A22;
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #9BA3B4;
+        font-family: var(--sans-font);
+    }
+
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricDelta"] {
+        color: #E6EDF3;
+        font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stDataFrame"] {
+        overflow: hidden;
+        border: 1px solid #262C3A;
+        border-radius: 9px;
+        --gdg-font-family: var(--mono-font);
+        --gdg-font-size: 13px;
+        --gdg-bg-cell: #0F1115;
+        --gdg-bg-cell-medium: #161A22;
+        --gdg-bg-header: #1C212B;
+        --gdg-bg-header-has-focus: #1C212B;
+        --gdg-bg-header-hovered: #202633;
+        --gdg-border-color: #262C3A;
+        --gdg-horizontal-border-color: #262C3A;
+        --gdg-text-dark: #E6EDF3;
+        --gdg-text-medium: #9BA3B4;
+        --gdg-accent-color: #38BDF8;
+        --gdg-accent-fg: #0F1115;
+        --gdg-cell-horizontal-padding: 12px;
+        --gdg-cell-vertical-padding: 7px;
+    }
+
+    [data-testid="stDataFrame"] [role="grid"] {
+        font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMarkdownContainer"] table {
+        width: 100%;
+        border: 1px solid #262C3A;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 9px;
+        overflow: hidden;
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMarkdownContainer"] th,
+    [data-testid="stMarkdownContainer"] td {
+        padding: 0.65rem 0.8rem;
+        border-bottom: 1px solid #262C3A;
+        text-align: left;
+    }
+
+    [data-testid="stMarkdownContainer"] th {
+        background: #1C212B;
+        color: #E6EDF3;
+        font-weight: 600;
+    }
+
+    [data-testid="stMarkdownContainer"] td:not(:first-child) {
+        color: #C8D1DE;
+        font-family: var(--mono-font);
+    }
+
+    [data-testid="stExpander"] {
+        border: 1px solid #262C3A;
+        border-radius: 9px;
+        background: #161A22;
+    }
+
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-primary"] {
+        min-height: 2.65rem;
+        border-radius: 8px;
+        font-family: var(--sans-font);
+        font-weight: 600;
+        transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    [data-testid="stBaseButton-primary"] {
+        border-color: #38BDF8;
+        background: #38BDF8;
+        color: #0F1115;
+    }
+
+    [data-testid="stBaseButton-primary"]:hover {
+        border-color: #60A5FA;
+        background: #60A5FA;
+        color: #0F1115;
+    }
+
+    [data-testid="stBaseButton-secondary"] {
+        border-color: #262C3A;
+        background: #161A22;
+        color: #E6EDF3;
+    }
+
+    [data-testid="stBaseButton-secondary"]:hover {
+        border-color: #38BDF8;
+        color: #38BDF8;
+    }
+
+    [data-testid="stRadio"] input,
+    [data-testid="stCheckbox"] input {
+        accent-color: #38BDF8;
+    }
+
+    [data-testid="stRadio"] [data-baseweb="radio"][aria-checked="true"] > div:first-child {
+        border-color: #38BDF8;
+        background: #38BDF8;
+    }
+
+    [data-testid="stSlider"] [role="slider"] {
+        border-color: #38BDF8;
+        background: #38BDF8;
+        box-shadow: 0 0 0 2px #0F1115;
+    }
+
+    [data-testid="stTextInput"] input,
+    [data-testid="stFileUploader"] section {
+        border-color: #262C3A;
+        border-radius: 8px;
+        background: #161A22;
+        color: #E6EDF3;
+        font-family: var(--mono-font);
+    }
+
+    [data-testid="stFileUploader"] button {
+        border-color: #262C3A;
+        background: #1C212B;
+        color: #E6EDF3;
+    }
+
+    [data-testid="stColumn"]:has([data-testid="stRadio"]),
+    [data-testid="stColumn"]:has([data-testid="stTextInput"]) {
+        padding: 1rem;
+        border: 1px solid #262C3A;
+        border-radius: 10px;
+        background: #161A22;
+    }
+
+    [data-testid="stImage"] img {
+        border: 1px solid #262C3A;
+        border-radius: 8px;
+    }
+
+    [data-testid="stMarkdownContainer"] ol {
+        margin: 0.4rem 0 1.25rem;
+        padding-left: 1.4rem;
+        line-height: 1.7;
+    }
+
+    [data-testid="stMarkdownContainer"] li {
+        margin: 0.3rem 0;
+    }
+
+    #MainMenu,
+    footer {
+        visibility: hidden;
+    }
+
+    @media (max-width: 700px) {
+        .block-container {
+            padding: 1.25rem 1rem 2.5rem;
+        }
+    }
+</style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 # ----------------------------- data -----------------------------
 @st.cache_data(show_spinner="Memuat S-box dan menghitung metrik (pertama kali agak lama)...")
@@ -128,7 +399,8 @@ with tab1:
         df_grid = pd.DataFrame(grid)
         df_grid.index = [16 * r for r in range(16)]
         df_grid.columns = list(range(16))
-    st.dataframe(df_grid, width="stretch", height=600)
+    grid_styler = df_grid.style.set_properties(**{"text-align": "center"})
+    st.dataframe(grid_styler, width="stretch", height=600)
     st.download_button("⬇️ Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
                        file_name="sbox_final_16x16.csv", mime="text/csv")
 
