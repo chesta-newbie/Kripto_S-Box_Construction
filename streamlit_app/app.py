@@ -34,90 +34,281 @@ st.set_page_config(page_title="S-box ML + AES Image Encryption", layout="wide")
 st.markdown(
     """
 <style>
-    .block-container {
-        max-width: 1320px;
-        padding: 2.5rem 2rem 4rem;
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+        --primary-color: #38BDF8;
+        --background-color: #0F1115;
+        --secondary-background-color: #161A22;
+        --text-color: #E6EDF3;
+        --border-color: #262C3A;
+        --muted-color: #9BA3B4;
+        --mono-font: 'JetBrains Mono', 'Cascadia Code', monospace;
+        --sans-font: 'IBM Plex Sans', 'Segoe UI', sans-serif;
     }
 
+    .stApp {
+        color: #E6EDF3;
+        background: #0F1115;
+        font-family: var(--sans-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stAppViewContainer"],
+    [data-testid="stHeader"] {
+        background: #0F1115;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    .block-container {
+        max-width: 1080px;
+        padding: 2.5rem 2rem 3rem;
+    }
+
+    p, label, li, input, textarea, button, [data-testid="stCaptionContainer"] {
+        font-family: var(--sans-font);
+        line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+        color: #E6EDF3;
+        font-family: var(--sans-font);
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+    }
+
+    h1 { font-size: 2.15rem; }
+    h2 { font-size: 1.55rem; }
+    h3 { font-size: 1.2rem; }
+
     .app-header {
-        margin: 0 0 2rem;
-        padding: 1.75rem 2rem;
-        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
-        border-left: 4px solid var(--primary-color);
-        border-radius: 14px;
-        background: var(--secondary-background-color);
+        margin: 0 0 1.75rem;
+        padding: 1.6rem 1.8rem;
+        border: 1px solid #262C3A;
+        border-left: 3px solid #38BDF8;
+        border-radius: 12px;
+        background: #161A22;
     }
 
     .app-header .eyebrow {
-        margin: 0 0 0.65rem;
-        color: var(--primary-color);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.11em;
+        margin: 0 0 0.55rem;
+        color: #60A5FA;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
     }
 
     .app-header h1 {
         margin: 0;
-        color: var(--text-color);
-        font-size: clamp(1.65rem, 3vw, 2.25rem);
-        font-weight: 700;
-        line-height: 1.2;
-        letter-spacing: -0.035em;
+        color: #E6EDF3;
+        font-size: clamp(1.65rem, 3vw, 2.1rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
     }
 
     .app-header .description {
-        margin: 0.8rem 0 0;
-        color: var(--text-color);
-        font-size: 0.98rem;
+        margin: 0.7rem 0 0;
+        color: #9BA3B4;
+        font-size: 0.96rem;
         line-height: 1.6;
-        opacity: 0.72;
     }
 
     [data-testid="stTabs"] [data-baseweb="tab-list"] {
-        gap: 0.5rem;
-        border-bottom: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+        gap: 0.35rem;
+        border-bottom: 1px solid #262C3A;
     }
 
     [data-testid="stTabs"] [data-baseweb="tab"] {
         min-height: 3rem;
         padding: 0 1rem;
+        color: #9BA3B4;
+        font-family: var(--sans-font);
         font-weight: 600;
+        transition: color 140ms ease;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"]:hover {
+        color: #E6EDF3;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
+        color: #38BDF8;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        background-color: #38BDF8;
     }
 
     [data-testid="stMetric"] {
         height: 100%;
-        padding: 1rem 1.1rem;
-        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
-        border-radius: 12px;
-        background: var(--secondary-background-color);
+        padding: 0.9rem 1rem;
+        border: 1px solid #262C3A;
+        border-radius: 10px;
+        background: #161A22;
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #9BA3B4;
+        font-family: var(--sans-font);
+    }
+
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricDelta"] {
+        color: #E6EDF3;
+        font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
     }
 
     [data-testid="stDataFrame"] {
         overflow: hidden;
-        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
-        border-radius: 10px;
+        border: 1px solid #262C3A;
+        border-radius: 9px;
+        --gdg-font-family: var(--mono-font);
+        --gdg-font-size: 13px;
+        --gdg-bg-cell: #0F1115;
+        --gdg-bg-cell-medium: #161A22;
+        --gdg-bg-header: #1C212B;
+        --gdg-bg-header-has-focus: #1C212B;
+        --gdg-bg-header-hovered: #202633;
+        --gdg-border-color: #262C3A;
+        --gdg-horizontal-border-color: #262C3A;
+        --gdg-text-dark: #E6EDF3;
+        --gdg-text-medium: #9BA3B4;
+        --gdg-accent-color: #38BDF8;
+        --gdg-accent-fg: #0F1115;
+        --gdg-cell-horizontal-padding: 12px;
+        --gdg-cell-vertical-padding: 7px;
+    }
+
+    [data-testid="stDataFrame"] [role="grid"] {
+        font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMarkdownContainer"] table {
+        width: 100%;
+        border: 1px solid #262C3A;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 9px;
+        overflow: hidden;
+        font-variant-numeric: tabular-nums;
+    }
+
+    [data-testid="stMarkdownContainer"] th,
+    [data-testid="stMarkdownContainer"] td {
+        padding: 0.65rem 0.8rem;
+        border-bottom: 1px solid #262C3A;
+        text-align: left;
+    }
+
+    [data-testid="stMarkdownContainer"] th {
+        background: #1C212B;
+        color: #E6EDF3;
+        font-weight: 600;
+    }
+
+    [data-testid="stMarkdownContainer"] td:not(:first-child) {
+        font-family: var(--mono-font);
+        color: #C8D1DE;
     }
 
     [data-testid="stExpander"] {
-        border-color: color-mix(in srgb, var(--text-color) 16%, transparent);
-        border-radius: 10px;
+        border: 1px solid #262C3A;
+        border-radius: 9px;
+        background: #161A22;
     }
 
     [data-testid="stBaseButton-secondary"],
     [data-testid="stBaseButton-primary"] {
-        min-height: 2.7rem;
-        border-radius: 9px;
+        min-height: 2.65rem;
+        border-radius: 8px;
+        font-family: var(--sans-font);
         font-weight: 600;
+        transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    [data-testid="stBaseButton-primary"] {
+        border-color: #38BDF8;
+        background: #38BDF8;
+        color: #0F1115;
+    }
+
+    [data-testid="stBaseButton-primary"]:hover {
+        border-color: #60A5FA;
+        background: #60A5FA;
+        color: #0F1115;
+    }
+
+    [data-testid="stBaseButton-secondary"] {
+        border-color: #262C3A;
+        background: #161A22;
+        color: #E6EDF3;
+    }
+
+    [data-testid="stBaseButton-secondary"]:hover {
+        border-color: #38BDF8;
+        color: #38BDF8;
+    }
+
+    [data-testid="stRadio"] input,
+    [data-testid="stCheckbox"] input {
+        accent-color: #38BDF8;
+    }
+
+    [data-testid="stRadio"] [data-baseweb="radio"] div:first-child {
+        border-color: #566174;
+    }
+
+    [data-testid="stRadio"] [data-baseweb="radio"] input:checked + div {
+        border-color: #38BDF8;
+        background: #38BDF8;
+    }
+
+    [data-testid="stSlider"] [role="slider"] {
+        border-color: #38BDF8;
+        background: #38BDF8;
+        box-shadow: 0 0 0 2px #0F1115;
+    }
+
+    [data-testid="stTextInput"] input,
+    [data-testid="stFileUploader"] section {
+        border-color: #262C3A;
+        border-radius: 8px;
+        background: #161A22;
+        color: #E6EDF3;
+        font-family: var(--mono-font);
+    }
+
+    [data-testid="stFileUploader"] button {
+        border-color: #262C3A;
+        background: #1C212B;
+        color: #E6EDF3;
+    }
+
+    [data-testid="stCaptionContainer"],
+    [data-testid="stMarkdownContainer"] blockquote {
+        color: #9BA3B4;
+    }
+
+    #MainMenu,
+    footer {
+        visibility: hidden;
     }
 
     @media (max-width: 700px) {
         .block-container {
-            padding: 1.25rem 1rem 3rem;
+            padding: 1.25rem 1rem 2.5rem;
         }
 
         .app-header {
-            padding: 1.35rem 1.25rem;
+            padding: 1.25rem;
         }
     }
 </style>
