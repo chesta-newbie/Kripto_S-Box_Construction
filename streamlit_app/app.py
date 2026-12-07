@@ -204,8 +204,63 @@ st.markdown(
 
     [data-testid="stExpander"] {
         border: 1px solid #E2E8F0;
-        border-radius: 9px;
-        background: #F8FAFC;
+        border-radius: 8px;
+        background: #FFFFFF !important;
+        color: #0F172A;
+    }
+
+    [data-testid="stExpander"] details {
+        border-radius: 8px;
+        background: #FFFFFF !important;
+    }
+
+    [data-testid="stExpander"] summary {
+        border-radius: 8px;
+        background: #F8FAFC !important;
+        color: #0F172A !important;
+        font-weight: 600;
+    }
+
+    [data-testid="stExpander"] summary:hover {
+        background: #F1F5F9 !important;
+        color: #1E40AF !important;
+    }
+
+    [data-testid="stExpander"] summary:focus {
+        outline: 2px solid #1E40AF;
+        outline-offset: -2px;
+    }
+
+    [data-testid="stExpander"] details[open] > summary {
+        border-bottom: 1px solid #E2E8F0;
+        border-radius: 8px 8px 0 0;
+        background: #EFF6FF !important;
+        color: #1E3A8A !important;
+    }
+
+    [data-testid="stExpander"] summary svg {
+        fill: currentColor !important;
+        color: inherit !important;
+    }
+
+    [data-testid="stExpander"] details > div {
+        padding: 1rem 1.25rem;
+        border-radius: 0 0 8px 8px;
+        background: #FFFFFF !important;
+    }
+
+    .stMarkdown code:not(pre code),
+    [data-testid="stMarkdownContainer"] code:not(pre code),
+    li code:not(pre code),
+    p code:not(pre code) {
+        background-color: #F1F5F9 !important;
+        color: #1E3A8A !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 4px !important;
+        padding: 0.1rem 0.38rem !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 0.875em !important;
+        font-weight: 500 !important;
     }
 
     [data-testid="stBaseButton-secondary"],
