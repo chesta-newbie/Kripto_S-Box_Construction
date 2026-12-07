@@ -1,11 +1,14 @@
 """Modul inti: evaluasi S-box, AES-128 dengan S-box custom, dan metrik enkripsi citra.
 
-Diekstrak dari notebook KRIPTOD_SBox_Experiment.ipynb (tanpa proses optimasi).
+Mendukung evaluasi terstandar untuk kerangka 1 Referensi + 3 Track
+(Referensi AES 0x11B, Track 1 Pure Metaheuristik, Track 2 Pure ML, Track 3 Hibrid Aljabar).
 """
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass, asdict
+from pathlib import Path
 from typing import Dict, Tuple
 
 import numpy as np
@@ -793,4 +796,28 @@ def analyze_image_encryption(
         encrypt_seconds=enc_time,
     )
     return report, cipher_img, dec_img
+
+
+def load_experiment_tracks(base_dir: Path) -> Dict[str, np.ndarray]:
+    """Load optional Track 1, Track 2, and Track 3 S-boxes from experiment_summary.json if available."""
+    candidates = [
+        base_dir / "experiment_summary.json",
+        base_dir.parent / "outputs" / "experiment_summary.json",
+    ]
+    for path in candidates:
+        if path.exists():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                tracks: Dict[str, np.ndarray] = {}
+                if "track1_sbox" in data:
+                    tracks["Track 1: Pure Metaheuristik"] = np.asarray(data["track1_sbox"], dtype=np.uint8)
+                if "track2_ml_sbox" in data:
+                    tracks["Track 2: Pure ML"] = np.asarray(data["track2_ml_sbox"], dtype=np.uint8)
+                if "track3_hybrid_sbox" in data:
+                    tracks["Track 3: Hibrid Aljabar"] = np.asarray(data["track3_hybrid_sbox"], dtype=np.uint8)
+                if tracks:
+                    return tracks
+            except Exception:
+                continue
+    return {}
 

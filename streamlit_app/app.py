@@ -520,9 +520,14 @@ st.markdown(
 @st.cache_data(show_spinner="Memuat S-box dan menghitung metrik (pertama kali agak lama)...")
 def load_everything():
     sbox = np.loadtxt(BASE / "sbox_final_16x16.csv", delimiter=",", dtype=int).ravel().astype(np.uint8)
-    rep_final = sc.evaluate_sbox(sbox, "S-box Final")
-    rep_aes = sc.evaluate_sbox(sc.AES_SBOX, "AES Standard")
-    return sbox, rep_final, rep_aes
+    rep_final = sc.evaluate_sbox(sbox, "Track 3: S-box Final")
+    rep_aes = sc.evaluate_sbox(sc.AES_SBOX, "Referensi: AES Asli")
+    extra_sboxes = sc.load_experiment_tracks(BASE)
+    extra_reports = {}
+    for label, sb in extra_sboxes.items():
+        if label != "Track 3: Hibrid Aljabar":
+            extra_reports[label] = (sb, sc.evaluate_sbox(sb, label))
+    return sbox, rep_final, rep_aes, extra_reports
 
 
 def mark(ok: bool) -> str:
@@ -599,17 +604,20 @@ def parse_hex(label: str, text: str, n_bytes: int = 16) -> bytes:
     return b
 
 
-sbox, rep_final, rep_aes = load_everything()
+sbox, rep_final, rep_aes, extra_reports = load_everything()
 
 # ----------------------------- UI -----------------------------
-st.title("Konstruksi S-box 8-bit dengan Optimasi + Enkripsi Citra AES-128 (CBC)")
-st.caption("UAS Kriptografi · S-box dibangun dengan pendekatan optimasi (hibrid algebra + evolusi), lalu dipakai pada AES.")
+st.title("Konstruksi S-box 8-bit: Aljabar vs. Non-Aljabar + Enkripsi Citra AES-128 (CBC)")
+st.caption(
+    "UAS Kriptografi · Kerangka 1 Referensi + 3 Track: membandingkan batas atas aljabar GF(2^8) (NL = 112) "
+    "terhadap optimasi non-aljabar murni (Metaheuristik & Machine Learning) serta konstruksi Hibrid non-AES."
+)
 
 tab1, tab2, tab3 = st.tabs(["S-box & Uji Kriteria", "Enkripsi Citra", "Tentang"])
 
 # ============================ TAB 1 ============================
 with tab1:
-    st.subheader("S-box final (16×16)")
+    st.subheader("S-box final Track 3 (16×16)")
     fmt = st.radio("Format angka", ["Hex", "Desimal"], horizontal=True)
     grid = sbox.reshape(16, 16)
     if fmt == "Hex":
@@ -629,31 +637,53 @@ with tab1:
     n_ok = sum(r[3] for r in rows_f)
     wajib_ok = all(r[3] for r in rows_f[:2])
     c1, c2, c3 = st.columns(3)
-    c1.metric("Kriteria wajib", "PASS" if wajib_ok else "FAIL")
-    c2.metric("Target kekuatan lolos", f"{sum(r[3] for r in rows_f[2:])}/6")
-    c3.metric("Total lolos", f"{n_ok}/8")
+    c1.metric("Kriteria wajib (Track 3)", "PASS" if wajib_ok else "FAIL")
+    c2.metric("Target kekuatan lolos (Track 3)", f"{sum(r[3] for r in rows_f[2:])}/6")
+    c3.metric("Total lolos (Track 3)", f"{n_ok}/8")
 
-    comp = pd.DataFrame({
+    comp_cols = {
         "Kriteria": [r[0] for r in rows_f],
         "Target": [r[2] for r in rows_f],
-        "S-box Final": [f"{r[1]}  {mark(r[3])}" for r in rows_f],
-        "AES Asli": [f"{r[1]}  {mark(r[3])}" for r in rows_a],
-    })
+        "Referensi: AES Asli": [f"{r[1]}  {mark(r[3])}" for r in rows_a],
+    }
+    for label, (sb_extra, rep_extra) in extra_reports.items():
+        rows_ex = sbox_rows(sb_extra, rep_extra)
+        comp_cols[label] = [f"{r[1]}  {mark(r[3])}" for r in rows_ex]
+    comp_cols["Track 3: S-box Final"] = [f"{r[1]}  {mark(r[3])}" for r in rows_f]
+
+    comp = pd.DataFrame(comp_cols)
     render_html_table(comp, "criteria-html-table", status_badges=True)
 
     with st.expander("Metrik tambahan"):
-        extra = pd.DataFrame({
+        extra_cols = {
             "Metrik": ["Max |Walsh|", "Max DDT", "SAC max deviasi", "Fixed point", "Opposite fixed point"],
-            "S-box Final": [str(rep_final.max_walsh), str(rep_final.max_ddt), f"{rep_final.sac_max_dev:.5f}",
-                            str(rep_final.fixed_points), str(rep_final.opposite_fixed_points)],
-            "AES Asli": [str(rep_aes.max_walsh), str(rep_aes.max_ddt), f"{rep_aes.sac_max_dev:.5f}",
-                         str(rep_aes.fixed_points), str(rep_aes.opposite_fixed_points)],
-        })
+            "Referensi: AES Asli": [
+                str(rep_aes.max_walsh), str(rep_aes.max_ddt), f"{rep_aes.sac_max_dev:.5f}",
+                str(rep_aes.fixed_points), str(rep_aes.opposite_fixed_points),
+            ],
+        }
+        for label, (_, rep_extra) in extra_reports.items():
+            extra_cols[label] = [
+                str(rep_extra.max_walsh), str(rep_extra.max_ddt), f"{rep_extra.sac_max_dev:.5f}",
+                str(rep_extra.fixed_points), str(rep_extra.opposite_fixed_points),
+            ]
+        extra_cols["Track 3: S-box Final"] = [
+            str(rep_final.max_walsh), str(rep_final.max_ddt), f"{rep_final.sac_max_dev:.5f}",
+            str(rep_final.fixed_points), str(rep_final.opposite_fixed_points),
+        ]
+        extra = pd.DataFrame(extra_cols)
         render_html_table(extra, "metrics-html-table")
 
 # ============================ TAB 2 ============================
 with tab2:
     st.subheader("Enkripsi citra dengan AES-128 mode CBC")
+    sbox_options = {
+        "Track 3: S-box Final (Hibrid GF(2^8) EA)": sbox,
+        "Referensi: AES Standar (0x11B)": sc.AES_SBOX,
+    }
+    for label, (sb_extra, _) in extra_reports.items():
+        sbox_options[label] = sb_extra
+
     left, right = st.columns([1, 1])
     with left:
         src = st.radio("Sumber citra", ["Citra contoh", "Unggah sendiri"], horizontal=True)
@@ -665,7 +695,7 @@ with tab2:
     with right:
         key_hex = st.text_input("Kunci AES-128 (32 hex)", "2b7e151628aed2a6abf7158809cf4f3c")
         iv_hex = st.text_input("IV CBC (32 hex)", "000102030405060708090a0b0c0d0e0f")
-        use_sbox = st.selectbox("S-box yang dipakai", ["S-box Final (hasil konstruksi)", "AES Standar (pembanding)"])
+        use_sbox = st.selectbox("S-box yang dipakai", list(sbox_options.keys()))
 
     go = st.button("Enkripsi & Analisis", type="primary")
 
@@ -683,7 +713,7 @@ with tab2:
                 name = "sample_astronaut.png"
             pil = pil.resize((size, size), Image.LANCZOS)
             img = np.array(pil, dtype=np.uint8)
-            chosen = sbox if use_sbox.startswith("S-box Final") else sc.AES_SBOX
+            chosen = sbox_options[use_sbox]
             with st.spinner("Mengenkripsi..."):
                 m, cipher_img, dec_img = sc.analyze_image_encryption(img, chosen, use_sbox, name, key=key, iv=iv)
             st.session_state["result"] = (img, cipher_img, dec_img, m)
@@ -725,38 +755,39 @@ with tab2:
 with tab3:
     st.header("Penjelasan Metode")
     st.write(
-        "Halaman ini menjelaskan apa yang dikerjakan proyek ini, algoritma yang dipakai untuk membangun S-box, "
-        "cara S-box diuji, bagaimana S-box dipasang pada AES, dan cara citra terenkripsi dianalisis."
+        "Halaman ini menjelaskan tesis eksperimen (1 Referensi + 3 Track), algoritma konstruksi S-box pada "
+        "masing-masing jalur, metrik uji kriptografi, integrasi ke AES-128, serta analisis enkripsi citra."
     )
 
     # ---------------------------------------------------------------- 1
-    with st.expander("1. Gambaran umum proyek", expanded=True):
+    with st.expander("1. Gambaran umum dan kerangka 1 Referensi + 3 Track", expanded=True):
         st.markdown(
             """
-Tujuan proyek: **membangun S-box 8-bit sendiri** dengan algoritma optimasi (bukan memakai tabel bawaan AES),
-memastikan S-box itu kuat, lalu **memakainya pada AES-128** untuk mengenkripsi citra dan menilai hasilnya.
+Tujuan eksperimen adalah **membuktikan mengapa konstruksi aljabar GF(2⁸)** (invers perkalian + transformasi affine,
+yang mencapai batas atas teori `NL = 112`) masih menjadi standar acuan yang belum tertandingi, sekaligus menguji secara
+empiris metode **non-aljabar murni** (metaheuristik murni dan Machine Learning murni) maupun **hibrid aljabar + optimasi**.
 
-Alur kerjanya ada lima tahap:
+Alur kerja eksperimen terdiri dari lima tahap:
             """
         )
         st.code(
-            "1. Konstruksi S-box   : algoritma optimasi menghasilkan tabel 256 angka (permutasi 0-255)\n"
-            "2. Pengujian S-box    : hitung Balance, Bijektif, NL, SAC, BIC-NL, BIC-SAC, LAP, DAP\n"
-            "3. Pemilihan final    : S-box terbaik dipilih dan dibandingkan dengan S-box AES asli\n"
-            "4. AES-128 custom     : S-box (dan inverse-nya) dipasang pada AES, mode CBC\n"
-            "5. Analisis citra     : enkripsi citra, lalu ukur entropi, NPCR, UACI, histogram",
+            "1. Konstruksi S-box   : hasilkan permutasi 0-255 pada 3 track (Metaheuristik, ML, Hibrid)\n"
+            "2. Pengujian S-box    : ukur Balance, Bijektif, NL, SAC, BIC-NL, BIC-SAC, LAP, DAP\n"
+            "3. Perbandingan tesis : bandingkan gap NL non-aljabar (NL < 112) vs aljabar/hibrid (NL = 112)\n"
+            "4. AES-128 custom     : pasang S-box (dan inverse-nya) pada AES-128 mode CBC\n"
+            "5. Analisis citra     : enkripsi citra, lalu ukur entropi, NPCR, UACI, chi-square",
             language="text",
         )
         st.markdown(
             """
-Ada **dua jalur (track)** konstruksi S-box yang dibandingkan:
+Empat konfigurasi yang dibandingkan:
 
-| | Track 1 | Track 2 |
-|---|---|---|
-| Nama | Permutasi murni | Hibrid algebra |
-| Ruang pencarian | Semua permutasi 0-255 (256! kemungkinan) | Parameter fungsi invers GF(2⁸) yang di-affine-kan |
-| Algoritma | Simulated Annealing + populasi + UCB1 bandit | Chaotic Grey Wolf Optimizer + Simulated Annealing + UCB1 bandit |
-| Bijektif & balance | Terjamin karena representasi permutasi | Terjamin oleh konstruksi aljabar |
+| Konfigurasi | Sifat Aljabar | Metode / Algoritma | Target NL |
+|---|---|---|---|
+| **Referensi Aljabar (Baseline)** | Invers `GF(2⁸)` (`0x11B`) + affine AES | Konstruksi standar NIST FIPS 197 | `112` (gold standard) |
+| **Track 1 — Pure Metaheuristik** | Tanpa aljabar (`256!` permutasi) | `MCGA-SA + UCB1` (*Memetic Chaotic GA + SA + Bandit*) | Eksplorasi murni (`< 112`) |
+| **Track 2 — Pure Machine Learning** | Tanpa aljabar (`256!` permutasi) | `PermutationPolicyNet` (Gumbel-Sinkhorn + Walsh/SAC + REINFORCE) | Eksplorasi neural (`< 112`) |
+| **Track 3 — Hibrid Aljabar + Metaheuristik** | `GF(2⁸)` Extended Affine (`!= 0x11B`) | `CGWO-SA + UCB1` (*Chaotic Grey Wolf + SA + Bandit*) | `112` (dijamin aljabar) |
             """
         )
 
@@ -791,7 +822,7 @@ dengan barisan 0, 1, 2, ..., 255. Bijektif diperlukan agar S-box punya inverse u
 **Balance.** Untuk setiap bit output (ada 8), jumlah nilai 1 harus 128 dan jumlah nilai 0 harus 128.
 Cara uji: hitung jumlah bit 1 pada tiap posisi bit di seluruh 256 entri. Catatan: jika S-box adalah permutasi
 lengkap 0-255, balance terpenuhi otomatis, sebab setengah dari angka 0-255 pasti punya bit tertentu bernilai 1.
-Itulah alasan kedua track memakai representasi yang menjamin permutasi.
+Itulah alasan ketiga track memakai representasi yang menjamin permutasi.
             """
         )
         st.markdown("#### Target kekuatan")
@@ -836,7 +867,7 @@ menebak selisih output dari selisih input. Pertama dibuat tabel selisih (*Differ
         st.markdown("Nilai terbaik untuk S-box 8-bit bijektif adalah entri terbesar 4, sehingga DAP = 4/256 = 0,015625.")
 
     # ---------------------------------------------------------------- 4
-    with st.expander("4. Track 1: konstruksi dengan permutasi murni"):
+    with st.expander("4. Track 1: Pure Metaheuristik (Tanpa Aljabar — MCGA-SA + UCB1)"):
         st.markdown(
             """
 Pada track ini S-box langsung dicari di ruang semua permutasi 0-255. Bijektif dan balance terjamin karena
@@ -879,12 +910,47 @@ bisa dimanfaatkan, sehingga mencari S-box ber-NL setinggi AES hanya dengan penca
         )
 
     # ---------------------------------------------------------------- 5
-    with st.expander("5. Track 2: konstruksi hibrid algebra (S-box final)"):
+    with st.expander("5. Track 2: Pure Machine Learning (Tanpa Aljabar — Gumbel-Sinkhorn Policy)"):
         st.markdown(
             """
-Track 2 tidak mencari di antara semua permutasi, melainkan di antara **keluarga S-box yang dibangun dari
-fungsi invers pada medan GF(2⁸)**. Keluarga ini dikenal punya nonlinearity dan sifat diferensial yang sangat baik.
-Bentuk S-box-nya:
+Track 2 menguji apakah model **Deep Learning / Reinforcement Learning** yang dilatih dengan gradien kontinu
+mampu menemukan S-box dengan `NL = 112` tanpa menggunakan struktur aljabar sama sekali (tanpa polinomial `GF(2⁸)`,
+tanpa invers perkalian, dan tanpa matriks affine).
+
+**Arsitektur dan mekanisme pelatihan**
+
+1. **Jaringan kebijakan (`PermutationPolicyNet`).** Menggabungkan fitur biner 8-bit input `x` dengan *embedding*
+   terpelajari melalui MLP berlapis (*LayerNorm + GELU*) dan *residual logits* untuk memprediksi matriks skor
+   penugasan `Z` berukuran `256 x 256`.
+2. **Relaksasi Gumbel-Sinkhorn.** Setiap epoch mengambil sampel *Gumbel noise* pada `Z / tau` dan melakukan
+   normalisasi Sinkhorn domain-log agar diperoleh matriks *doubly-stochastic* `P` yang terdiferensiasi.
+3. **Spektrum Walsh & SAC terdiferensiasi.** Menggunakan matriks Hadamard `H` (`256 x 256`) dan matriks paritas
+   komponen linear `B`, spektrum Walsh ekspektasi dihitung langsung di GPU melalui perkalian matriks:
+            """
+        )
+        st.latex(r"W = H \cdot (P \cdot B)")
+        st.markdown(
+            """
+   Model meminimalkan gabungan *smooth max* `|W|` (LogSumExp), penalti puncak spektral orde ke-4, dan deviasi SAC
+   terdiferensiasi di seluruh pasangan bit input-output.
+4. **Proyeksi bijektif Hungarian & umpan balik REINFORCE.** Sekali per epoch, matriks logit diproyeksikan ke
+   permutasi diskret eksak menggunakan `scipy.optimize.linear_sum_assignment` sehingga **bijektif dan balance 100%
+   terjamin**. Sinyal keuntungan diskret (*advantage*) dari biaya kriptografi eksak turut disuntikkan melalui gradien
+   kebijakan REINFORCE.
+
+**Hasil dan keterbatasannya.** Meski meminimalkan spektrum Walsh secara terdiferensiasi, jaringan saraf tetap
+terjebak pada optimum lokal di lanskap diskret `256!` (`NL < 112`, tipikal `94-102`). Hal ini memperkuat temuan bahwa
+performa `NL = 112` sulit dicapai oleh optimasi berbasis gradien maupun metaheuristik tanpa struktur aljabar.
+            """
+        )
+
+    # ---------------------------------------------------------------- 6
+    with st.expander("6. Track 3: Hibrid Aljabar + Metaheuristik (S-box Final)"):
+        st.markdown(
+            """
+Track 3 tidak mencari secara acak di ruang `256!`, melainkan di dalam **keluarga S-box yang dibangun dari
+fungsi invers pada medan GF(2⁸)** lalu dioptimasi parameternya menggunakan metaheuristik. Keluarga ini dikenal
+memiliki nonlinearity dan sifat diferensial optimal. Bentuk S-box-nya:
             """
         )
         st.latex(r"S(x) = A \cdot \mathrm{inv}(B \cdot x \oplus d) \oplus c")
@@ -932,19 +998,18 @@ sifat avalanche dan menghindari titik tetap:
       pada iterasi terakhir diperhalus 500 langkah.
 4. **Hasil akhir** adalah S-box dari parameter alpha terbaik.
 
-**Catatan penting.** S-box ini ekuivalen secara affine dengan fungsi invers yang juga menjadi dasar S-box AES.
-Karena itu NL, LAP, dan DAP-nya setara dengan AES (112, 0,0625, 0,015625), bukan lebih baik. Yang dioptimalkan
-secara aktif adalah SAC, BIC-SAC, dan titik tetap. Pendekatan ini dipilih karena track permutasi murni tidak
-mencapai NL 112.
+**Catatan penting.** S-box Track 3 ekuivalen secara affine dengan fungsi invers yang menjadi dasar S-box AES,
+tetapi menggunakan polinomial irreducible non-AES (`!= 0x11B`) dan matriks affine hasil optimasi. Karena itu NL, LAP,
+dan DAP tetap optimal seperti AES (`112`, `0,0625`, `0,015625`), sedangkan SAC, BIC-SAC, dan penghapusan titik tetap
+dioptimalkan secara aktif.
             """
         )
 
-    # ---------------------------------------------------------------- 6
-    with st.expander("6. Cara memilih S-box final"):
+    # ---------------------------------------------------------------- 7
+    with st.expander("7. Sintesis empiris dan cara memilih S-box final"):
         st.markdown(
             """
-Setiap S-box diuji dengan delapan kriteria. S-box final dipilih dari hasil konstruksi (bukan AES) dengan urutan
-prioritas berikut:
+Setiap S-box diuji dengan delapan kriteria kriptografi. Pemilihan S-box final mengikuti urutan prioritas:
 
 1. kedua syarat wajib (Balance dan Bijektif) terpenuhi,
 2. jumlah kriteria yang lolos paling banyak,
@@ -952,12 +1017,21 @@ prioritas berikut:
 4. DAP terkecil,
 5. SAC dan BIC-SAC paling dekat ke 0,5.
 
-Pada eksperimen ini S-box Track 2 terpilih sebagai S-box final.
+**Kesimpulan tesis empiris:**
+
+1. **Aljabar `GF(2⁸)` tetap menjadi standar acuan emas (`NL = 112`).**
+2. **Kedua track non-aljabar (Track 1 Metaheuristik Murni dan Track 2 ML Murni) belum mencapai `NL = 112`** akibat
+   lanskap pencarian `256!` yang sangat kasar dan banyaknya optimum lokal spektral.
+3. **Track 3 (Hibrid Aljabar + Metaheuristik) terpilih sebagai S-box final** karena mempertahankan `NL = 112`,
+   `LAP = 0,0625`, dan `DAP = 0,015625` sambil menghasilkan S-box baru non-AES dengan sifat avalanche baik.
+4. **Metrik citra CBC saja tidak cukup menilai S-box.** Karena difusi mode CBC dan 10 putaran AES, S-box dengan NL
+   lebih rendah tetap menghasilkan entropi ~7,999, NPCR ~99,6%, dan UACI ~33,46%. Oleh karena itu, evaluasi aljabar
+   dan spektral (`NL`, `LAP`, `DAP`, `BIC-NL`) wajib digunakan untuk membedakan kekuatan kriptografi inti S-box.
             """
         )
 
-    # ---------------------------------------------------------------- 7
-    with st.expander("7. AES-128 dengan S-box custom"):
+    # ---------------------------------------------------------------- 8
+    with st.expander("8. AES-128 dengan S-box custom"):
         st.markdown(
             """
 AES-128 memproses data per blok 16 byte dalam **10 putaran**. S-box custom dipasang di dua tempat:
@@ -985,8 +1059,8 @@ tetapi aplikasi memakai CBC karena uji NPCR/UACI membutuhkan sifat difusi CBC.
             """
         )
 
-    # ---------------------------------------------------------------- 8
-    with st.expander("8. Enkripsi citra dan metrik analisisnya"):
+    # ---------------------------------------------------------------- 9
+    with st.expander("9. Enkripsi citra dan metrik analisisnya"):
         st.markdown(
             """
 **Proses enkripsi.** Citra diubah menjadi RGB 8-bit, lalu seluruh pikselnya dibaca sebagai deretan byte dan
@@ -1028,8 +1102,8 @@ berarti histogram dianggap seragam.
             """
         )
 
-    # ---------------------------------------------------------------- 9
-    with st.expander("9. Toleransi kelulusan dan batasan"):
+    # ---------------------------------------------------------------- 10
+    with st.expander("10. Toleransi kelulusan dan batasan"):
         st.markdown(
             """
 **Ambang yang dipakai aplikasi** (soal hanya menyebut "mendekati", jadi toleransi ditetapkan oleh tim):
@@ -1049,8 +1123,8 @@ berarti histogram dianggap seragam.
 
 **Batasan yang perlu diketahui**
 
-1. Track 1 belum mencapai NL 112.
-2. S-box Track 2 setara dengan AES pada NL, LAP, dan DAP karena berbasis fungsi invers yang sama.
+1. Track 1 (Pure Metaheuristik) dan Track 2 (Pure ML) belum mencapai `NL = 112` karena pencarian tanpa struktur aljabar.
+2. S-box Track 3 setara dengan AES pada NL, LAP, dan DAP karena berbasis fungsi invers `GF(2⁸)` (dengan polinomial non-AES).
 3. Hasil metrik citra bergantung pada citra yang diuji, sehingga angka akan sedikit berbeda untuk citra lain.
 4. Eksperimen memakai `seed = 42` sehingga hasilnya dapat diulang.
 5. Ini implementasi akademik untuk pembelajaran. Implementasi berbasis tabel seperti ini belum dirancang tahan

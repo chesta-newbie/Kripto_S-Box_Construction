@@ -11,6 +11,7 @@ from sbox_hybrid_algebra import (
     optimize_sbox_hybrid_algebra,
 )
 from sbox_metrics import AES_SBOX, build_inverse_sbox, evaluate_sbox
+from sbox_pure_ml import optimize_sbox_pure_ml
 from sbox_pure_perm import optimize_sbox_pure_permutation
 
 
@@ -51,6 +52,27 @@ def test_pure_permutation_optimizer_smoke() -> None:
     rep = evaluate_sbox(res.best_sbox, "Pure-Smoke")
     assert rep.bijective is True
     assert rep.balanced is True
+    inv = build_inverse_sbox(res.best_sbox)
+    assert np.array_equal(inv[res.best_sbox], np.arange(256, dtype=np.uint8))
+
+
+def test_pure_ml_optimizer_smoke() -> None:
+    from pathlib import Path
+    import sbox_pure_ml
+
+    src = Path(sbox_pure_ml.__file__).read_text(encoding="utf-8")
+    for forbidden in ("build_gf28_inv_table", "_poly_mul_mod_gf2", "generate_irreducible_polys_deg8"):
+        assert forbidden not in src
+
+    res = optimize_sbox_pure_ml(epochs=20, batch_size=4, seed=7, log_interval=0)
+    rep = evaluate_sbox(res.best_sbox, "Pure-ML-Smoke")
+    assert rep.bijective is True
+    assert rep.balanced is True
+    assert res.elapsed_seconds > 0.0
+    assert res.device_used in ("cpu", "cuda")
+    assert len(res.history["epoch"]) == 20
+    assert len(res.history["loss"]) == 20
+    assert len(res.history["best_nl"]) == 20
     inv = build_inverse_sbox(res.best_sbox)
     assert np.array_equal(inv[res.best_sbox], np.arange(256, dtype=np.uint8))
 

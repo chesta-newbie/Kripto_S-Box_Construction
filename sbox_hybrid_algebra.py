@@ -1,4 +1,4 @@
-"""Track 2: Hybrid GF(2^8) Extended Affine + Chaotic GWO-SA + UCB1 Bandit S-box optimizer."""
+"""Track 3: Hybrid GF(2^8) Extended Affine + Chaotic GWO-SA + UCB1 Bandit S-box optimizer."""
 
 from __future__ import annotations
 
