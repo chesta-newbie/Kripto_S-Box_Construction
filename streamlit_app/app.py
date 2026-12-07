@@ -120,11 +120,11 @@ st.markdown(
     }
 
     [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
-        color: #1E40AF;
+        color: #1E40AF !important;
     }
 
     [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-        background-color: #1E40AF;
+        background-color: #1E40AF !important;
     }
 
     [data-testid="stMetric"] {
@@ -148,32 +148,6 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }
 
-    [data-testid="stDataFrame"] {
-        overflow: hidden;
-        border: 1px solid #E2E8F0;
-        border-radius: 9px;
-        --gdg-font-family: var(--mono-font);
-        --gdg-font-size: 13px;
-        --gdg-bg-cell: #FFFFFF;
-        --gdg-bg-cell-medium: #F8FAFC;
-        --gdg-bg-header: #F8FAFC;
-        --gdg-bg-header-has-focus: #F8FAFC;
-        --gdg-bg-header-hovered: #F1F5F9;
-        --gdg-border-color: #E2E8F0;
-        --gdg-horizontal-border-color: #E2E8F0;
-        --gdg-text-dark: #0F172A;
-        --gdg-text-medium: #475569;
-        --gdg-accent-color: #1E40AF;
-        --gdg-accent-fg: #FFFFFF;
-        --gdg-cell-horizontal-padding: 12px;
-        --gdg-cell-vertical-padding: 7px;
-    }
-
-    [data-testid="stDataFrame"] [role="grid"] {
-        font-family: var(--mono-font);
-        font-variant-numeric: tabular-nums;
-    }
-
     [data-testid="stMarkdownContainer"] table {
         width: 100%;
         border: 1px solid #E2E8F0;
@@ -187,7 +161,7 @@ st.markdown(
     [data-testid="stMarkdownContainer"] th,
     [data-testid="stMarkdownContainer"] td {
         padding: 0.65rem 0.8rem;
-        border-bottom: 1px solid #E2E8F0;
+        border: 1px solid #E2E8F0;
         text-align: left;
     }
 
@@ -197,9 +171,80 @@ st.markdown(
         font-weight: 600;
     }
 
-    [data-testid="stMarkdownContainer"] td:not(:first-child) {
-        color: #334155;
+    [data-testid="stMarkdownContainer"] td {
+        background: #FFFFFF;
+        color: #0F172A;
+    }
+
+    [data-testid="stMarkdownContainer"] tbody tr:hover td {
+        background: #F8FAFC;
+    }
+
+    .sbox-html-table th,
+    .sbox-html-table td {
+        text-align: center !important;
         font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sbox-html-table {
+        min-width: 720px;
+        table-layout: fixed;
+    }
+
+    .html-table-wrap:has(.sbox-html-table) {
+        max-height: 600px;
+        overflow: auto;
+    }
+
+    .sbox-html-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .sbox-html-table tbody th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #F8FAFC !important;
+    }
+
+    .criteria-html-table td:not(:first-child),
+    .metrics-html-table td:not(:first-child) {
+        font-family: var(--mono-font);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .html-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #E2E8F0;
+        border-radius: 9px;
+        background: #FFFFFF;
+    }
+
+    .html-table-wrap table {
+        margin: 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pass {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .status-fail {
+        background: #FEE2E2;
+        color: #991B1B;
     }
 
     [data-testid="stExpander"] {
@@ -263,36 +308,56 @@ st.markdown(
         font-weight: 500 !important;
     }
 
-    [data-testid="stBaseButton-secondary"],
+    [data-testid="stButton"] button,
+    [data-testid="baseButton-primary"],
     [data-testid="stBaseButton-primary"] {
         min-height: 2.65rem;
         border-radius: 8px;
         font-family: var(--sans-font);
         font-weight: 600;
-        transition: border-color 140ms ease, background 140ms ease;
+        border: none !important;
+        background-color: #1E40AF !important;
+        color: #FFFFFF !important;
+        transition: background-color 140ms ease;
     }
 
-    [data-testid="stBaseButton-primary"] {
-        border-color: #1E40AF;
-        background: #1E40AF;
-        color: #FFFFFF;
+    [data-testid="stButton"] button p,
+    [data-testid="stButton"] button span,
+    [data-testid="stButton"] button div,
+    [data-testid="baseButton-primary"] p,
+    [data-testid="baseButton-primary"] span,
+    [data-testid="baseButton-primary"] div,
+    [data-testid="stBaseButton-primary"] * {
+        color: #FFFFFF !important;
+        font-weight: 600;
     }
 
+    [data-testid="stButton"] button:hover,
+    [data-testid="baseButton-primary"]:hover,
     [data-testid="stBaseButton-primary"]:hover {
-        border-color: #1D4ED8;
-        background: #1D4ED8;
-        color: #FFFFFF;
+        background-color: #1D4ED8 !important;
     }
 
+    [data-testid="stDownloadButton"] button,
+    [data-testid="baseButton-secondary"],
     [data-testid="stBaseButton-secondary"] {
-        border-color: #E2E8F0;
-        background: #FFFFFF;
-        color: #0F172A;
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px;
+        font-weight: 600;
     }
 
+    [data-testid="stDownloadButton"] button *,
+    [data-testid="baseButton-secondary"] *,
+    [data-testid="stBaseButton-secondary"] * {
+        color: #0F172A !important;
+    }
+
+    [data-testid="stDownloadButton"] button:hover,
+    [data-testid="baseButton-secondary"]:hover,
     [data-testid="stBaseButton-secondary"]:hover {
-        border-color: #1E40AF;
-        color: #1E40AF;
+        background-color: #F8FAFC !important;
     }
 
     [data-testid="stRadio"] input,
@@ -300,20 +365,85 @@ st.markdown(
         accent-color: #1E40AF;
     }
 
+    [data-testid="stRadio"] [data-baseweb="radio"] > div:first-child {
+        background: #FFFFFF !important;
+        border: 1.5px solid #94A3B8 !important;
+    }
+
     [data-testid="stRadio"] [data-baseweb="radio"][aria-checked="true"] > div:first-child {
-        border-color: #1E40AF;
-        background: #1E40AF;
+        border-color: #1E40AF !important;
+    }
+
+    [data-testid="stRadio"] [data-baseweb="radio"][aria-checked="true"] > div:first-child > div {
+        background: #1E40AF !important;
+    }
+
+    [data-testid="stSlider"] [data-baseweb="slider"] > div > div {
+        background-color: #1E40AF !important;
     }
 
     [data-testid="stSlider"] [role="slider"] {
-        border-color: #1E40AF;
-        background: #1E40AF;
-        box-shadow: 0 0 0 2px #FFFFFF;
+        border-color: #1E40AF !important;
+        background: #1E40AF !important;
+        box-shadow: 0 0 0 2px #FFFFFF !important;
+    }
+
+    [data-testid="stSlider"] output,
+    [data-testid="stSlider"] [data-testid="stMarkdownContainer"] {
+        color: #1E40AF !important;
+    }
+
+    [data-baseweb="select"] > div {
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    [data-baseweb="select"] > div * {
+        color: #0F172A !important;
+    }
+
+    [data-baseweb="popover"] {
+        border: 1px solid #CBD5E1 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    [role="listbox"] {
+        border: 1px solid #CBD5E1 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    [role="option"] {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    [role="option"]:hover,
+    [role="option"][aria-selected="true"] {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+    }
+
+    [data-baseweb="input"] > div,
+    [data-baseweb="base-input"] {
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+    }
+
+    [data-baseweb="input"]:focus-within > div,
+    [data-baseweb="base-input"]:focus-within {
+        border-color: #1E40AF !important;
+        box-shadow: 0 0 0 1px #1E40AF !important;
     }
 
     [data-testid="stTextInput"] input,
     [data-testid="stFileUploader"] section {
-        border-color: #E2E8F0;
+        border-color: #CBD5E1;
         border-radius: 8px;
         background: #FFFFFF;
         color: #0F172A;
@@ -432,6 +562,14 @@ def to_df(rows):
     )
 
 
+def render_html_table(df, table_class: str, include_index: bool = False, status_badges: bool = False) -> None:
+    html_table = df.to_html(index=include_index, border=0, classes=table_class, escape=True)
+    if status_badges:
+        html_table = html_table.replace("PASS", '<span class="status-badge status-pass">PASS</span>')
+        html_table = html_table.replace("FAIL", '<span class="status-badge status-fail">FAIL</span>')
+    st.markdown(f'<div class="html-table-wrap">{html_table}</div>', unsafe_allow_html=True)
+
+
 def png_bytes(arr: np.ndarray) -> bytes:
     buf = io.BytesIO()
     Image.fromarray(arr).save(buf, format="PNG")
@@ -482,8 +620,7 @@ with tab1:
         df_grid = pd.DataFrame(grid)
         df_grid.index = [16 * r for r in range(16)]
         df_grid.columns = list(range(16))
-    grid_styler = df_grid.style.set_properties(**{"text-align": "center"})
-    st.dataframe(grid_styler, width="stretch", height=600)
+    render_html_table(df_grid, "sbox-html-table", include_index=True)
     st.download_button("Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
                        file_name="sbox_final_16x16.csv", mime="text/csv")
 
@@ -502,7 +639,7 @@ with tab1:
         "S-box Final": [f"{r[1]}  {mark(r[3])}" for r in rows_f],
         "AES Asli": [f"{r[1]}  {mark(r[3])}" for r in rows_a],
     })
-    st.dataframe(comp, width="stretch", hide_index=True)
+    render_html_table(comp, "criteria-html-table", status_badges=True)
 
     with st.expander("Metrik tambahan"):
         extra = pd.DataFrame({
@@ -512,7 +649,7 @@ with tab1:
             "AES Asli": [str(rep_aes.max_walsh), str(rep_aes.max_ddt), f"{rep_aes.sac_max_dev:.5f}",
                          str(rep_aes.fixed_points), str(rep_aes.opposite_fixed_points)],
         })
-        st.dataframe(extra, width="stretch", hide_index=True)
+        render_html_table(extra, "metrics-html-table")
 
 # ============================ TAB 2 ============================
 with tab2:
@@ -575,7 +712,7 @@ with tab2:
         k2.metric("NPCR", f"{m.npcr_percent:.3f}%", help="Ideal sekitar 99,6%")
         k3.metric("UACI", f"{m.uaci_percent:.3f}%", help="Ideal sekitar 33,46%")
         k4.metric("Lolos", f"{sum(r[3] for r in rows)}/{len(rows)}")
-        st.dataframe(to_df(rows), width="stretch", hide_index=True)
+        render_html_table(to_df(rows), "metrics-html-table", status_badges=True)
         st.caption(f"Entropi citra asli: {m.entropy_plain:.4f} · Chi-square asli: {m.chi2_plain:.1f} · "
                    f"Waktu enkripsi: {m.encrypt_seconds:.3f} detik. "
                    "NPCR/UACI diuji dengan mengubah 1 bit pada piksel pertama (kunci & IV sama).")
