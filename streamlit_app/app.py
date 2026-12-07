@@ -29,7 +29,101 @@ UACI_IDEAL, UACI_TOL = 33.46, 0.5
 CHI2_CRIT = 293.25
 EPS = 1e-9
 
-st.set_page_config(page_title="S-box ML + AES Image Encryption", page_icon="🔐", layout="wide")
+st.set_page_config(page_title="S-box ML + AES Image Encryption", layout="wide")
+
+st.markdown(
+    """
+<style>
+    .block-container {
+        max-width: 1320px;
+        padding: 2.5rem 2rem 4rem;
+    }
+
+    .app-header {
+        margin: 0 0 2rem;
+        padding: 1.75rem 2rem;
+        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
+        border-left: 4px solid var(--primary-color);
+        border-radius: 14px;
+        background: var(--secondary-background-color);
+    }
+
+    .app-header .eyebrow {
+        margin: 0 0 0.65rem;
+        color: var(--primary-color);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+    }
+
+    .app-header h1 {
+        margin: 0;
+        color: var(--text-color);
+        font-size: clamp(1.65rem, 3vw, 2.25rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+    }
+
+    .app-header .description {
+        margin: 0.8rem 0 0;
+        color: var(--text-color);
+        font-size: 0.98rem;
+        line-height: 1.6;
+        opacity: 0.72;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 0.5rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"] {
+        min-height: 3rem;
+        padding: 0 1rem;
+        font-weight: 600;
+    }
+
+    [data-testid="stMetric"] {
+        height: 100%;
+        padding: 1rem 1.1rem;
+        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
+        border-radius: 12px;
+        background: var(--secondary-background-color);
+    }
+
+    [data-testid="stDataFrame"] {
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--text-color) 12%, transparent);
+        border-radius: 10px;
+    }
+
+    [data-testid="stExpander"] {
+        border-color: color-mix(in srgb, var(--text-color) 16%, transparent);
+        border-radius: 10px;
+    }
+
+    [data-testid="stBaseButton-secondary"],
+    [data-testid="stBaseButton-primary"] {
+        min-height: 2.7rem;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 700px) {
+        .block-container {
+            padding: 1.25rem 1rem 3rem;
+        }
+
+        .app-header {
+            padding: 1.35rem 1.25rem;
+        }
+    }
+</style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # ----------------------------- data -----------------------------
@@ -42,7 +136,7 @@ def load_everything():
 
 
 def mark(ok: bool) -> str:
-    return "✅ PASS" if ok else "❌ FAIL"
+    return "PASS" if ok else "FAIL"
 
 
 def sbox_rows(sbox, rep):
@@ -110,10 +204,20 @@ def parse_hex(label: str, text: str, n_bytes: int = 16) -> bytes:
 sbox, rep_final, rep_aes = load_everything()
 
 # ----------------------------- UI -----------------------------
-st.title("🔐 Konstruksi S-box 8-bit dengan Optimasi + Enkripsi Citra AES-128 (CBC)")
-st.caption("UAS Kriptografi · S-box dibangun dengan pendekatan optimasi (hibrid algebra + evolusi), lalu dipakai pada AES.")
+st.markdown(
+    """
+<header class="app-header">
+    <p class="eyebrow">UAS Kriptografi · AES-128 CBC</p>
+    <h1>Konstruksi S-box 8-bit dan Enkripsi Citra</h1>
+    <p class="description">
+        S-box dibangun dengan optimasi hibrida algebra dan evolusi, lalu digunakan pada AES.
+    </p>
+</header>
+    """,
+    unsafe_allow_html=True,
+)
 
-tab1, tab2, tab3 = st.tabs(["📋 S-box & Uji Kriteria", "🖼️ Enkripsi Citra", "ℹ️ Tentang"])
+tab1, tab2, tab3 = st.tabs(["S-box & Uji Kriteria", "Enkripsi Citra", "Tentang"])
 
 # ============================ TAB 1 ============================
 with tab1:
@@ -129,7 +233,7 @@ with tab1:
         df_grid.index = [16 * r for r in range(16)]
         df_grid.columns = list(range(16))
     st.dataframe(df_grid, width="stretch", height=600)
-    st.download_button("⬇️ Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
+    st.download_button("Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
                        file_name="sbox_final_16x16.csv", mime="text/csv")
 
     st.subheader("Hasil uji kriteria")
@@ -175,7 +279,7 @@ with tab2:
         iv_hex = st.text_input("IV CBC (32 hex)", "000102030405060708090a0b0c0d0e0f")
         use_sbox = st.selectbox("S-box yang dipakai", ["S-box Final (hasil konstruksi)", "AES Standar (pembanding)"])
 
-    go = st.button("🔒 Enkripsi & Analisis", type="primary")
+    go = st.button("Enkripsi & Analisis", type="primary")
 
     if go:
         try:
@@ -226,8 +330,8 @@ with tab2:
                    "NPCR/UACI diuji dengan mengubah 1 bit pada piksel pertama (kunci & IV sama).")
 
         d1, d2 = st.columns(2)
-        d1.download_button("⬇️ Unduh citra terenkripsi (PNG)", png_bytes(cipher_img), "terenkripsi.png", "image/png")
-        d2.download_button("⬇️ Unduh citra terdekripsi (PNG)", png_bytes(dec_img), "terdekripsi.png", "image/png")
+        d1.download_button("Unduh citra terenkripsi (PNG)", png_bytes(cipher_img), "terenkripsi.png", "image/png")
+        d2.download_button("Unduh citra terdekripsi (PNG)", png_bytes(dec_img), "terdekripsi.png", "image/png")
 
 # ============================ TAB 3 ============================
 with tab3:
