@@ -534,6 +534,19 @@ def mark(ok: bool) -> str:
     return "PASS" if ok else "FAIL"
 
 
+def sbox_grid_df(sbox: np.ndarray, fmt: str) -> pd.DataFrame:
+    grid = sbox.reshape(16, 16)
+    if fmt == "Hex":
+        df_grid = pd.DataFrame([[f"{v:02X}" for v in row] for row in grid])
+        df_grid.index = [f"{r:X}0" for r in range(16)]
+        df_grid.columns = [f"{c:X}" for c in range(16)]
+    else:
+        df_grid = pd.DataFrame(grid)
+        df_grid.index = [16 * r for r in range(16)]
+        df_grid.columns = list(range(16))
+    return df_grid
+
+
 def sbox_rows(sbox, rep):
     n_bal = sum(int(np.sum((sbox >> b) & 1)) == 128 for b in range(8))
     n_uni = len(set(sbox.tolist()))
@@ -617,20 +630,38 @@ tab1, tab2, tab3 = st.tabs(["S-box & Uji Kriteria", "Enkripsi Citra", "Tentang"]
 
 # ============================ TAB 1 ============================
 with tab1:
-    st.subheader("S-box final Track 3 (16×16)")
+    track_options = {
+        label: (sb_extra, rep_extra)
+        for label, (sb_extra, rep_extra) in extra_reports.items()
+    }
+    track3_label = "Track 3: Hibrid Aljabar (S-box Final)"
+    track_options[track3_label] = (sbox, rep_final)
+
+    st.subheader("S-box 16×16")
+    selected_track = st.selectbox(
+        "Pilih track S-box",
+        list(track_options),
+        index=list(track_options).index(track3_label),
+    )
+    selected_sbox, selected_report = track_options[selected_track]
     fmt = st.radio("Format angka", ["Hex", "Desimal"], horizontal=True)
-    grid = sbox.reshape(16, 16)
-    if fmt == "Hex":
-        df_grid = pd.DataFrame([[f"{v:02X}" for v in row] for row in grid])
-        df_grid.index = [f"{r:X}0" for r in range(16)]
-        df_grid.columns = [f"{c:X}" for c in range(16)]
-    else:
-        df_grid = pd.DataFrame(grid)
-        df_grid.index = [16 * r for r in range(16)]
-        df_grid.columns = list(range(16))
-    render_html_table(df_grid, "sbox-html-table", include_index=True)
-    st.download_button("Unduh S-box (CSV)", data=Path(BASE / "sbox_final_16x16.csv").read_bytes(),
-                       file_name="sbox_final_16x16.csv", mime="text/csv")
+    st.caption(
+        f"NL: {selected_report.nl_min} · SAC: {selected_report.sac_mean:.5f} · "
+        f"BIC-NL: {selected_report.bic_nl} · DAP: {selected_report.dap:.6f}"
+    )
+    render_html_table(sbox_grid_df(selected_sbox, fmt), "sbox-html-table", include_index=True)
+    csv_data = pd.DataFrame(selected_sbox.reshape(16, 16)).to_csv(index=False, header=False).encode("utf-8")
+    csv_filenames = {
+        "Track 1: Pure Metaheuristik": "track1_pure_metaheuristik_sbox_16x16.csv",
+        "Track 2: Pure ML": "track2_pure_ml_sbox_16x16.csv",
+        track3_label: "sbox_final_16x16.csv",
+    }
+    st.download_button(
+        "Unduh S-box (CSV)",
+        data=csv_data,
+        file_name=csv_filenames[selected_track],
+        mime="text/csv",
+    )
 
     st.subheader("Hasil uji kriteria")
     rows_f, rows_a = sbox_rows(sbox, rep_final), sbox_rows(sc.AES_SBOX, rep_aes)
